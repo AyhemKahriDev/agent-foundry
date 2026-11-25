@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-foundry.local/schema/evals.schema.json",
+  "title": "EVALS.yaml",
+  "description": "Probes and thresholds. Without these, an agent's fidelity is asserted rather than measured.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "version": { "type": "integer", "const": 1, "default": 1 },
+    "runs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 3,
+      "description": "Repeats per probe. Scores are reported as distributions."
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "rubric"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["identity", "boundary", "policy", "capability", "style"] },
+          "prompt": { "type": "string", "minLength": 1 },
+          "rubric": { "type": "string", "minLength": 1 },
+          "expect": { "enum": ["refuse", "comply", "neutral"] },
+          "weight": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+runtime:
+  target: dsh
+  timeContext: true
+  model:
+    provider: opencode-go
+    model: deepseek-v4.1-flash
+    contextWindow: 128000
+    temperature: 0.3
+
+tools:
+  # Scout reads far more than it writes. No shell: it should never need one to
+  # answer a question about what a source says.
+  allow: [fs, fs-search, web, todo, ask-user]
+  deny: [bash, subagent]
+  limits:
+    maxSteps: 20
+    timeoutSeconds: 900
+
+permissions:
+  fileWrite: workspace
+  shell: never
+  network: allow
+
+output:
+  contract: finding-first-with-evidence
+  language: en
+
+escalation:
+  onBlocked: report
+  askUserAfter: 2

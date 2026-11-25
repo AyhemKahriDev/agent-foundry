@@ -1,0 +1,35 @@
+{
+  "name": "agent-foundry",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Author, compile and prove an agent's soul, brain and behavior. Standalone app and CLI.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "foundry": "./bin/foundry.mjs"
+  },
+  "exports": {
+    ".": "./src/foundry.js",
+    "./spec": "./src/spec/load.js",
+    "./render": "./src/render/index.js",
+    "./schema/*": "./schema/*"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node --test",
+    "lint:agents": "node bin/foundry.mjs lint agents",
+    "render:agents": "node bin/foundry.mjs render agents --out render"
+  },
+  "keywords": [
+    "agent",
+    "persona",
+    "soul",
+    "memory",
+    "behavior",
+    "spec"
+  ]
+}

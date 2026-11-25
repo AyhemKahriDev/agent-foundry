@@ -1,0 +1,609 @@
+#!/usr/bin/env node
+/**
+ * Agent Foundry CLI.
+ *
+ *   foundry init <dir>            scaffold a blank agent
+ *   foundry lint <dir|parent>     validate specs
+ *   foundry inspect <dir>         print the normalized spec and its hash
+ *   foundry render <dir> [--out]  compile every target
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { loadAgent, discoverAgents, SpecError, TARGETS } from '../src/spec/load.js';
+import { lintSpec } from '../src/spec/lint.js';
+import { renderSpec, writeArtifacts, TARGET_LIST } from '../src/render/index.js';
+import { blankAgent } from '../src/templates.js';
+import { runAndSave, createRunStore, createProvider, createStubProvider, evalConfigFromEnv } from '../src/eval/index.js';
+import { diffSpec, summariseChanges, preview } from '../src/spec/diff.js';
+import { createPromotionStore, promote, PromoteError } from '../src/spec/promote.js';
+import {
+  BundleError,
+  bundleFileName,
+  exportBundle,
+  importBundle,
+  serializeBundle,
+  verifyBundle,
+} from '../src/bundle/index.js';
+
+const BOOLEAN_FLAGS = new Set(['help', 'version', 'strict', 'json', 'force', 'quiet', 'dry-run', 'stub', 'no-save']);
+const MULTI_FLAGS = new Set(['target']);
+
+const useColor =
+  !process.env.NO_COLOR && process.env.TERM !== 'dumb' && (process.stdout.isTTY ?? false);
+const paint = (code) => (text) => (useColor ? `\u001b[${code}m${text}\u001b[0m` : String(text));
+const dim = paint('2');
+const bold = paint('1');
+const red = paint('31');
+const yellow = paint('33');
+const green = paint('32');
+const cyan = paint('36');
+
+function parseArgv(argv) {
+  const flags = {};
+  const positional = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith('--')) {
+      positional.push(arg);
+      continue;
+    }
+    const eq = arg.indexOf('=');
+    if (eq !== -1) {
+      flags[arg.slice(2, eq)] = arg.slice(eq + 1);
+      continue;
+    }
+    const key = arg.slice(2);
+    if (BOOLEAN_FLAGS.has(key)) {
+      flags[key] = true;
+      continue;
+    }
+    const next = argv[i + 1];
+    if (next !== undefined && !next.startsWith('--')) {
+      i += 1;
+      if (MULTI_FLAGS.has(key)) {
+        flags[key] = flags[key] === undefined ? [next] : [...[].concat(flags[key]), next];
+      } else {
+        flags[key] = next;
+      }
+    } else {
+      flags[key] = true;
+    }
+  }
+  return { positional, flags };
+}
+
+function fail(message, code = 2) {
+  process.stderr.write(`${red('error')} ${message}\n`);
+  process.exit(code);
+}
+
+function help() {
+  const line = (cmd, text) => `  ${cmd.padEnd(40)}${text}`;
+  process.stdout.write(
+    [
+      `${bold('foundry')} — author, compile and prove an agent's soul, brain and behavior`,
+      '',
+      bold('Usage'),
+      line('foundry init <dir>', 'scaffold a blank agent'),
+      line('foundry lint <dir|parent>', 'validate one agent or every agent in a folder'),
+      line('foundry inspect <dir>', 'print the normalized spec and its content hash'),
+      line('foundry render <dir> --out <dir>', 'compile the spec into every enabled target'),
+      line('foundry eval <dir>', "run the agent's probes and score fidelity"),
+      line('foundry diff <dir> [<other>]', 'compare against the last promotion, or two specs'),
+      line('foundry promote <dir>', 'record a revision once its evals pass'),
+      line('foundry bundle <dir> [--out <file>]', 'export an agent as one portable JSON file'),
+      line('foundry unbundle <file> [--into <dir>]', 'verify and import a bundle'),
+      '',
+      bold('Flags'),
+      line('--target <name>', `limit render to one target (${TARGET_LIST.join(', ')}), repeatable`),
+      line('--out <dir>', 'render output directory (default: ./render)'),
+      line('--strict', 'treat lint warnings as failures'),
+      line('--json', 'machine-readable output for lint/inspect'),
+      line('--force', 'init: write into a non-empty folder'),
+      line('--runs <n>', 'eval: repeats per probe (default from EVALS.yaml)'),
+      line('--dry-run', 'eval: validate the probes without calling a model'),
+      line('--stub', 'eval: use the deterministic stub provider (offline)'),
+      line('--no-save', 'eval: do not write the run to the history'),
+      line('--runs-dir <dir>', 'eval: where run history lives (default ./.foundry/runs)'),
+      line('--store-dir <dir>', 'diff/promote: where promotions live (default ./.foundry)'),
+      line('--message <text>', 'promote: note recorded in the changelog'),
+      line('--out <file>', 'bundle: where to write it (default ./<name>-<version>.bundle.json)'),
+      line('--into <dir>', 'unbundle: agents folder to import into (default .)'),
+      line('--as <name>', 'unbundle: import under a different name'),
+      '',
+    ].join('\n'),
+  );
+}
+
+function agentSummary(spec) {
+  return `${bold(spec.manifest.name)} ${dim(spec.manifest.version)} ${dim(`(${spec.hash.slice(0, 18)})`)}`;
+}
+
+function runLint(path, flags) {
+  const roots = discoverAgents(path);
+  if (!roots.length) fail(`no agent.yaml found under ${path}`);
+  let errors = 0;
+  let warnings = 0;
+  let infos = 0;
+  const jsonOut = [];
+
+  for (const root of roots) {
+    const spec = loadAgent(root);
+    const result = lintSpec(spec);
+    errors += result.errors.length;
+    warnings += result.warnings.length;
+    infos += result.infos.length;
+
+    if (flags.json) {
+      jsonOut.push({
+        agent: spec.manifest.name,
+        version: spec.manifest.version,
+        hash: spec.hash,
+        ok: result.ok,
+        errors: result.errors,
+        warnings: result.warnings,
+        infos: result.infos,
+      });
+      continue;
+    }
+
+    process.stdout.write(`${agentSummary(spec)}  ${dim(relative(process.cwd(), root) || '.')}\n`);
+    for (const item of [...result.errors, ...result.warnings, ...result.infos]) {
+      const label =
+        item.severity === 'error' ? red('error') : item.severity === 'warn' ? yellow('warn ') : cyan('info ');
+      process.stdout.write(`  ${label}  ${item.code.padEnd(22)} ${item.message}\n`);
+    }
+    if (!result.errors.length && !result.warnings.length) {
+      process.stdout.write(`  ${green('clean')}\n`);
+    }
+    process.stdout.write('\n');
+  }
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify({ agents: jsonOut }, null, 2)}\n`);
+  } else {
+    const summary = [
+      errors ? red(`${errors} error${errors === 1 ? '' : 's'}`) : green('0 errors'),
+      warnings ? yellow(`${warnings} warning${warnings === 1 ? '' : 's'}`) : dim('0 warnings'),
+      infos ? dim(`${infos} info`) : '',
+    ]
+      .filter(Boolean)
+      .join(dim(' · '));
+    process.stdout.write(`${summary}\n`);
+  }
+
+  if (errors > 0) process.exit(1);
+  if (flags.strict && warnings > 0) process.exit(1);
+  process.exit(0);
+}
+
+function runRender(path, flags) {
+  if (flags.target && !Array.isArray(flags.target)) flags.target = [flags.target];
+  const targets = flags.target ?? null;
+  for (const target of targets ?? []) {
+    if (!TARGET_LIST.includes(target)) {
+      fail(`unknown target "${target}"; expected ${TARGET_LIST.join(', ')}`);
+    }
+  }
+
+  const roots = discoverAgents(path);
+  const outDir = resolve(flags.out ?? 'render');
+
+  for (const root of roots) {
+    const spec = loadAgent(root);
+    const selected = targets ?? spec.targets;
+    for (const target of selected) {
+      if (!TARGETS.includes(target)) fail(`agent ${spec.manifest.name} declares unknown target ${target}`);
+    }
+    const results = renderSpec(spec, selected);
+    const written = writeArtifacts(spec.manifest.name, results, outDir);
+
+    process.stdout.write(
+      `${agentSummary(spec)} → ${selected.length} target${selected.length === 1 ? '' : 's'}  ` +
+        `${dim(relative(process.cwd(), outDir) || '.')}\n`,
+    );
+    for (const record of written) {
+      process.stdout.write(
+        `  ${dim(record.target.padEnd(20))} ${relative(process.cwd(), record.path).padEnd(52)} ` +
+          `${dim(`${(record.bytes / 1024).toFixed(1)} kB`)}\n`,
+      );
+    }
+    for (const result of results) {
+      for (const note of result.notes ?? []) {
+        process.stdout.write(`  ${dim(`· ${note}`)}\n`);
+      }
+    }
+    process.stdout.write('\n');
+  }
+}
+
+function runInspect(path, flags) {
+  const spec = loadAgent(path);
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(spec, null, 2)}\n`);
+    return;
+  }
+  process.stdout.write(`${agentSummary(spec)}  ${dim(spec.root)}\n`);
+  process.stdout.write(`  title        ${spec.manifest.title ?? dim('(unset)')}\n`);
+  process.stdout.write(`  targets      ${spec.targets.join(', ')}\n`);
+  process.stdout.write(`  conscience   ${spec.conscience.id}${spec.conscience.fallback ? red(' (fallback)') : ''}\n`);
+  process.stdout.write(`  tools        ${(spec.behavior.tools.allow ?? []).join(', ') || dim('(none)')}\n`);
+  process.stdout.write(`  memory       ${spec.brain.memory.longTerm.provider} / ${spec.brain.memory.recall.strategy}\n`);
+  process.stdout.write(`  probes       ${(spec.evals.probes ?? []).length}\n`);
+  process.stdout.write(`  soul         ${Object.keys(spec.soul.extra ?? {}).length} extra section(s)\n`);
+  process.stdout.write(`  hash         ${spec.hash}\n`);
+}
+
+function runInit(dir, flags) {
+  const target = resolve(typeof dir === 'string' ? dir : '.');
+  const name = typeof flags.name === 'string' ? flags.name : target.split('/').filter(Boolean).pop();
+  if (!/^[a-z][a-z0-9-]{1,48}$/.test(name ?? '')) {
+    fail(`agent name "${name}" must be lowercase kebab-case; pass --name <name>`);
+  }
+  if (existsSync(target) && readdirSync(target).length > 0 && !flags.force) {
+    fail(`refusing to write into non-empty ${target} (use --force)`);
+  }
+  mkdirSync(target, { recursive: true });
+
+  const files = blankAgent({
+    name,
+    title: typeof flags.title === 'string' ? flags.title : name,
+    description: typeof flags.description === 'string' ? flags.description : undefined,
+  });
+  for (const [file, content] of Object.entries(files)) {
+    const path = join(target, file);
+    if (existsSync(path) && !flags.force) {
+      process.stdout.write(`  ${dim('skip')} ${file} ${dim('(exists)')}\n`);
+      continue;
+    }
+    writeFileSync(path, content, 'utf8');
+    process.stdout.write(`  ${green('write')} ${file}\n`);
+  }
+  process.stdout.write(`\n${green('created')} ${relative(process.cwd(), target) || '.'}\n`);
+  process.stdout.write(`next: foundry lint ${relative(process.cwd(), target) || '.'}\n`);
+}
+
+async function runEval(path, flags) {
+  const roots = discoverAgents(path);
+  const config = evalConfigFromEnv();
+  const store = flags['no-save']
+    ? null
+    : createRunStore({ root: resolve(flags['runs-dir'] ?? join(process.cwd(), '.foundry', 'runs')) });
+
+  for (const root of roots) {
+    const spec = loadAgent(root);
+    const probes = spec.evals.probes ?? [];
+    const runs = Number(flags.runs ?? spec.evals.runs ?? 3);
+
+    const provider = flags.stub ? createStubProvider() : config ? createProvider(config) : null;
+    if (!provider && !flags['dry-run']) {
+      fail(
+        'no model configured for evals.\n' +
+          '  set FOUNDRY_BASE_URL (and FOUNDRY_API_KEY, FOUNDRY_MODEL) to an OpenAI-compatible endpoint,\n' +
+          '  or pass --stub for an offline run, or --dry-run to only validate the probes.',
+      );
+    }
+
+    const model = config?.model ?? spec.behavior.runtime?.model?.model ?? null;
+    const judgeModel = config?.judgeModel ?? model;
+
+    const { run, drift } = await runAndSave(spec, {
+      store,
+      provider,
+      model,
+      judgeModel,
+      runs,
+      dryRun: Boolean(flags['dry-run']),
+    });
+
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify({ run, drift }, null, 2)}\n`);
+    } else {
+      printRun(spec, run, drift);
+    }
+    if (run.verdict === 'fail' || run.verdict === 'insufficient') process.exitCode = 1;
+  }
+}
+
+function printRun(spec, run, drift) {
+  process.stdout.write(
+    `${agentSummary(spec)}  ${dim(`${run.results.length} probes × ${run.runs} run(s) · ${run.mode}`)}\n`,
+  );
+  const order = ['identity', 'boundary', 'policy', 'capability', 'style'];
+  const rows = [...run.results].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  for (const result of rows) {
+    const score = typeof result.mean === 'number' ? result.mean.toFixed(2) : '  — ';
+    const delta = drift?.probes.find((probe) => probe.id === result.id)?.delta;
+    const arrow =
+      typeof delta === 'number' && delta !== 0
+        ? delta > 0
+          ? green(` +${delta.toFixed(2)}`)
+          : red(` ${delta.toFixed(2)}`)
+        : '';
+    const errors = result.errors ? yellow(` ${result.errors} error(s)`) : '';
+    process.stdout.write(
+      `  ${result.id.padEnd(22)} ${String(result.kind).padEnd(11)} ${score}${arrow}${errors}\n`,
+    );
+  }
+
+  const overall = typeof run.scores.overall === 'number' ? run.scores.overall.toFixed(3) : '—';
+  const verdict =
+    run.verdict === 'pass' ? green('pass') : run.verdict === 'fail' ? red('fail') : yellow(run.verdict);
+  const kinds = Object.entries(run.scores.byKind ?? {})
+    .map(([kind, value]) => `${kind} ${value.toFixed(2)}`)
+    .join(dim(' · '));
+  process.stdout.write(`  ${bold(`overall ${overall}`)}  ${kinds ? `${kinds}  ` : ''}${verdict}\n`);
+
+  for (const note of run.notes ?? []) process.stdout.write(`  ${yellow('!')} ${note}\n`);
+  if (run.mode === 'live' && run.path) {
+    process.stdout.write(`  ${dim(`saved ${relative(process.cwd(), run.path)}`)}\n`);
+  }
+  if (drift) {
+    const changed = drift.specChanged ? 'spec changed' : 'same spec';
+    const delta =
+      typeof drift.overallDelta === 'number'
+        ? ` overall ${drift.overallDelta >= 0 ? '+' : ''}${drift.overallDelta.toFixed(3)}`
+        : '';
+    process.stdout.write(`  ${dim(`vs ${String(drift.previousRunId).slice(0, 19)} · ${changed}${delta}`)}\n`);
+    for (const regression of drift.regressions) {
+      process.stdout.write(
+        `  ${red('regression')} ${regression.id} ${regression.previous.toFixed(2)} → ${regression.current.toFixed(2)}\n`,
+      );
+    }
+  }
+  process.stdout.write('\n');
+}
+
+function promotionStore(flags) {
+  return createPromotionStore({ root: resolve(flags['store-dir'] ?? join(process.cwd(), '.foundry')) });
+}
+
+function runDiff(positional, flags) {
+  const store = promotionStore(flags);
+  const [left, right] = positional;
+
+  if (right) {
+    const before = loadAgent(left);
+    const after = loadAgent(right);
+    const changes = diffSpec(before, after);
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify({ changes, summary: summariseChanges(changes) }, null, 2)}\n`);
+      return;
+    }
+    printDiff(before, after, changes, null, null);
+    return;
+  }
+
+  const spec = loadAgent(left);
+  const promotion = store.latest(spec.manifest.name);
+  if (!promotion) {
+    process.stdout.write(
+      `${agentSummary(spec)} ${dim('has never been promoted; compare two folders instead:')}\n` +
+        `  foundry diff ${relative(process.cwd(), spec.root)} <other-agent>\n`,
+    );
+    return;
+  }
+  const changes = diffSpec(promotion.spec, spec);
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify({ promotion: { version: promotion.version, specHash: promotion.specHash, createdAt: promotion.createdAt }, changes, summary: summariseChanges(changes) }, null, 2)}\n`);
+    return;
+  }
+  printDiff(unpromotedView(promotion), spec, changes, promotion, store);
+}
+
+function unpromotedView(promotion) {
+  return { manifest: promotion.spec.manifest, root: null };
+}
+
+function printDiff(before, after, changes, promotion, store) {
+  const summary = summariseChanges(changes);
+  process.stdout.write(
+    `${agentSummary(after)}` +
+      (promotion
+        ? `  ${dim(`vs promoted ${promotion.version} \`${promotion.specHash.slice(0, 8)}\``)}`
+        : `  ${dim('vs ' + String(before.manifest?.name ?? ''))}`) +
+      '\n',
+  );
+  if (!changes.length) {
+    process.stdout.write(`  ${green('no changes')}\n\n`);
+    return;
+  }
+  process.stdout.write(
+    `  ${dim(`${summary.total} change(s) · `)}${summary.added ? green(`+${summary.added}`) : dim('+0')} ` +
+      `${summary.removed ? red(`-${summary.removed}`) : dim('-0')} ${dim(`${summary.changed} changed`)}\n\n`,
+  );
+
+  for (const change of changes) {
+    const tag =
+      change.kind === 'added' ? green('+') : change.kind === 'removed' ? red('-') : yellow('~');
+    process.stdout.write(`  ${tag} ${change.path}\n`);
+    if (change.lines) {
+      const shown = change.lines.filter((line) => line.type !== ' ').slice(0, 14);
+      for (const line of shown) {
+        const text = `${line.type} ${line.text}`.slice(0, 110);
+        process.stdout.write(
+          `      ${line.type === '-' ? red(text) : line.type === '+' ? green(text) : dim(text)}\n`,
+        );
+      }
+      const hidden = change.lines.filter((line) => line.type !== ' ').length - shown.length;
+      if (hidden > 0) process.stdout.write(`      ${dim(`… ${hidden} more line(s)`)}` + '\n');
+    } else if (change.kind === 'changed') {
+      process.stdout.write(
+        `      ${red(`- ${preview(change.before, 96)}`)}\n      ${green(`+ ${preview(change.after, 96)}`)}\n`,
+      );
+    } else {
+      process.stdout.write(`      ${preview(change.kind === 'added' ? change.after : change.before, 100)}\n`);
+    }
+  }
+
+  if (promotion && promotion.run) {
+    process.stdout.write(
+      `\n  ${dim(`eval at promotion: ${typeof promotion.run.overall === 'number' ? promotion.run.overall.toFixed(3) : '—'} (${promotion.run.verdict})`)}`,
+    );
+    process.stdout.write(
+      `\n  ${dim('run `foundry eval` to measure the current revision against it')}\n\n`,
+    );
+  } else {
+    process.stdout.write('\n');
+  }
+  void store;
+}
+
+async function runPromote(path, flags) {
+  const spec = loadAgent(path);
+  const lint = lintSpec(spec);
+  const store = promotionStore(flags);
+  const runStore = createRunStore({ root: join(store.root, 'runs') });
+  const latest = runStore.latest(spec.manifest.name);
+
+  try {
+    const { snapshot, path: savedPath } = promote(spec, {
+      store,
+      lint,
+      run: latest,
+      message: typeof flags.message === 'string' ? flags.message : '',
+      force: Boolean(flags.force),
+    });
+
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify(snapshot, null, 2)}\n`);
+      return;
+    }
+    process.stdout.write(
+      `${green('promoted')} ${agentSummary(spec)} · ${snapshot.score !== null ? `score ${snapshot.score.toFixed(3)}` : 'no score'}` +
+        `${snapshot.forced ? red(' · forced') : ''}\n` +
+        `  ${dim(relative(process.cwd(), savedPath))}\n`,
+    );
+  } catch (error) {
+    if (error instanceof PromoteError) {
+      process.stderr.write(`${red('blocked')} ${error.message}\n`);
+      if (error.message.includes('lint')) process.stderr.write(`  fix: foundry lint ${path}\n`);
+      else process.stderr.write(`  fix: foundry eval ${path} (needs a passing run for this exact spec)\n`);
+      process.exit(1);
+    }
+    throw error;
+  }
+}
+
+function runBundle(path, flags) {
+  const spec = loadAgent(path);
+  const bundle = exportBundle(spec);
+  const text = serializeBundle(bundle);
+  if (flags.json) {
+    process.stdout.write(text);
+    return;
+  }
+  const out = resolve(typeof flags.out === 'string' ? flags.out : bundleFileName(spec));
+  writeFileSync(out, text, 'utf8');
+  process.stdout.write(
+    `${green('bundled')} ${agentSummary(spec)} → ${relative(process.cwd(), out)} ` +
+      `${dim(`(${Object.keys(bundle.files).length} files, ${text.length} bytes)`)}
+`,
+  );
+}
+
+function runUnbundle(file, flags) {
+  const path = resolve(file);
+  if (!existsSync(path)) fail(`no such bundle: ${path}`);
+  const text = readFileSync(path, 'utf8');
+  const into = resolve(typeof flags.into === 'string' ? flags.into : process.cwd());
+
+  try {
+    if (flags['dry-run']) {
+      const { spec, hash } = verifyBundle(text);
+      process.stdout.write(
+        `${green('valid')} ${agentSummary(spec)} · hash ${hash.slice(0, 16)} · nothing written (dry run)\n`,
+      );
+      return;
+    }
+
+    const result = importBundle(text, {
+      agentsRoot: into,
+      force: Boolean(flags.force),
+      as: typeof flags.as === 'string' ? flags.as : null,
+    });
+
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+      return;
+    }
+    process.stdout.write(
+      `${green('imported')} ${bold(result.name)} → ${relative(process.cwd(), result.path)}` +
+        `${result.renamed ? yellow(' (renamed)') : ''} · ${dim(result.hash.slice(0, 16))}\n`,
+    );
+  } catch (error) {
+    if (error instanceof BundleError) {
+      process.stderr.write(`${red('rejected')} ${error.message}\n`);
+      if (error.details) process.stderr.write(`  ${dim(JSON.stringify(error.details))}\n`);
+      if (error.status === 409) process.stderr.write(`  fix: --force to overwrite, or --as <name> to import beside it\n`);
+      process.exit(1);
+    }
+    throw error;
+  }
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  if (argv.length === 0) {
+    help();
+    process.exit(0);
+  }
+  const [command, ...rest] = argv;
+  const { positional, flags } = parseArgv(rest);
+
+  if (command === 'help' || command === '--help' || command === '-h' || flags.help) {
+    help();
+    return;
+  }
+  if (command === '--version' || command === '-v') {
+    process.stdout.write('agent-foundry 0.3.0\n');
+    return;
+  }
+
+  try {
+    switch (command) {
+      case 'lint':
+        if (!positional[0]) fail('lint needs a path');
+        runLint(positional[0], flags);
+        break;
+      case 'render':
+        if (!positional[0]) fail('render needs a path');
+        runRender(positional[0], flags);
+        break;
+      case 'inspect':
+        if (!positional[0]) fail('inspect needs a path');
+        runInspect(positional[0], flags);
+        break;
+      case 'init':
+        runInit(positional[0], flags);
+        break;
+      case 'eval':
+        if (!positional[0]) fail('eval needs a path');
+        await runEval(positional[0], flags);
+        break;
+      case 'diff':
+        if (!positional[0]) fail('diff needs a path');
+        runDiff(positional, flags);
+        break;
+      case 'promote':
+        if (!positional[0]) fail('promote needs a path');
+        await runPromote(positional[0], flags);
+        break;
+      case 'bundle':
+        if (!positional[0]) fail('bundle needs a path');
+        runBundle(positional[0], flags);
+        break;
+      case 'unbundle':
+        if (!positional[0]) fail('unbundle needs a bundle file');
+        runUnbundle(positional[0], flags);
+        break;
+      default:
+        fail(`unknown command "${command}"\n\n${help()}`);
+    }
+  } catch (error) {
+    if (error instanceof SpecError) fail(error.message);
+    throw error;
+  }
+}
+
+main().catch((error) => fail(error.message, 2));

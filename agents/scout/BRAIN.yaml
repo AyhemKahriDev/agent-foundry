@@ -1,0 +1,37 @@
+# Scout thinks by reading, then remembering only what was verified.
+memory:
+  working:
+    budgetTokens: 12000
+    strategy: rolling-summary
+
+  longTerm:
+    # Scout binds to the local Agent Range store: recall already indexes sessions,
+    # decisions and evidence, so there is no second memory engine to maintain.
+    provider: agent-range
+    retentionDays: 180
+    kinds: [sources, claims, decisions, open-questions]
+
+  recall:
+    strategy: hybrid
+    topK: 10
+    rerank: true
+
+  consolidation:
+    trigger: session-end
+    summarize: true
+    # A verified source may eventually become part of how Scout sees the world,
+    # but only after the eval suite agrees it is better.
+    promoteToSoul: false
+
+  contradictions:
+    # When a new source contradicts a stored claim, surface both instead of
+    # silently picking the newer one.
+    policy: surface
+
+cognition:
+  planning:
+    style: plan-then-act
+    maxSteps: 20
+  reflection:
+    enabled: true
+    cadence: session-end

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-foundry.local/schema/behavior.schema.json",
+  "title": "BEHAVIOR.yaml",
+  "description": "What the agent may do. Permissions compile to the closest capability the target runtime actually has.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "runtime": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "target": { "type": "string", "default": "dsh" },
+        "timeContext": { "type": "boolean", "default": true },
+        "model": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "provider": { "type": "string" },
+                "model": { "type": "string" },
+                "contextWindow": { "type": "integer", "minimum": 0 },
+                "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+                "maxTokens": { "type": "integer", "minimum": 1 },
+                "reasoner": { "type": "boolean" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "allow": { "type": "array", "items": { "$ref": "#/$defs/tool" }, "uniqueItems": true },
+        "deny": { "type": "array", "items": { "$ref": "#/$defs/tool" }, "uniqueItems": true },
+        "limits": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "maxSteps": { "type": "integer", "minimum": 1, "default": 24 },
+            "timeoutSeconds": { "type": "integer", "minimum": 1, "default": 600 }
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "fileWrite": { "enum": ["none", "workspace", "full"], "default": "workspace" },
+        "shell": { "enum": ["never", "ask", "allow"], "default": "ask" },
+        "network": { "enum": ["deny", "allow"], "default": "allow" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "contract": { "type": "string", "default": "concise-markdown" },
+        "language": { "type": "string", "default": "en" }
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "onBlocked": { "type": "string", "default": "report" },
+        "askUserAfter": { "type": "integer", "minimum": 0, "default": 3 }
+      }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "enum": [
+        "fs",
+        "fs-search",
+        "bash",
+        "jobs",
+        "todo",
+        "web",
+        "schedule",
+        "subagent",
+        "skill",
+        "office",
+        "present",
+        "ask-user",
+        "goal"
+      ]
+    }
+  }
+}

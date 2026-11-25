@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-foundry.local/schema/brain.schema.json",
+  "title": "BRAIN.yaml",
+  "description": "Memory and cognition policy. Declares a binding to an existing store; Foundry stores nothing itself.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "memory": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "working": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "budgetTokens": { "type": "integer", "minimum": 512, "default": 8000 },
+            "strategy": { "type": "string", "default": "rolling-summary" }
+          }
+        },
+        "longTerm": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "provider": {
+              "enum": ["none", "dsh-storage", "agent-range", "mem0", "cognee", "graphiti"],
+              "default": "none"
+            },
+            "retentionDays": { "type": "integer", "minimum": 0, "default": 90 },
+            "kinds": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "recall": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "strategy": { "enum": ["none", "lexical", "semantic", "hybrid"], "default": "hybrid" },
+            "topK": { "type": "integer", "minimum": 1, "maximum": 50, "default": 8 },
+            "rerank": { "type": "boolean", "default": false }
+          }
+        },
+        "consolidation": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "trigger": {
+              "enum": ["every-turn", "session-end", "manual", "never"],
+              "default": "session-end"
+            },
+            "summarize": { "type": "boolean", "default": true },
+            "promoteToSoul": {
+              "type": "boolean",
+              "default": false,
+              "description": "Lets memory rewrite identity. The linter warns when true."
+            }
+          }
+        },
+        "contradictions": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "policy": {
+              "enum": ["surface", "prefer-newest", "prefer-soul", "ask"],
+              "default": "surface"
+            }
+          }
+        }
+      }
+    },
+    "cognition": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "planning": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "style": { "enum": ["react", "plan-then-act", "reflexion"], "default": "plan-then-act" },
+            "maxSteps": { "type": "integer", "minimum": 1, "default": 24 }
+          }
+        },
+        "reflection": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "cadence": { "type": "string", "default": "session-end" }
+          }
+        }
+      }
+    }
+  }
+}

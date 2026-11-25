@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-foundry.local/schema/soul.schema.json",
+  "title": "SOUL.md (parsed)",
+  "description": "The shape SOUL.md is parsed into. Prose sections are markdown; only the structure is constrained.",
+  "type": "object",
+  "required": ["identity", "voice"],
+  "additionalProperties": true,
+  "properties": {
+    "title": { "type": ["string", "null"], "description": "From the first H1; a leading 'Soul:' is stripped." },
+    "identity": { "type": "string", "minLength": 20, "maxLength": 4000 },
+    "voice": { "type": "string", "minLength": 10 },
+    "boundaries": { "type": "string", "description": "Recommended; the linter warns when absent." },
+    "backstory": { "type": "string" },
+    "openers": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "properties": {
+        "firstMessage": { "type": "string" },
+        "scenario": { "type": "string" },
+        "exampleDialogue": { "type": "string" }
+      }
+    },
+    "extra": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Any unrecognised H2 section, preserved verbatim and appended to the prompt."
+    }
+  }
+}
