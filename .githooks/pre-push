@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Hermes pre-push hook: refuse to push anything containing a credential.
+# Local-only file: lives in .git/hooks/pre-push, never committed.
+# Scans just the commits being pushed, so it stays fast on huge repos.
+set -uo pipefail
+
+GITLEAKS_BIN="${GITLEAKS_BIN:-$HOME/.local/bin/gitleaks}"
+GITLEAKS_CONFIG_FILE="${GITLEAKS_CONFIG:-$HOME/.config/gitleaks/hermes.toml}"
+
+if [[ ! -x "$GITLEAKS_BIN" ]]; then
+  echo "pre-push: gitleaks not found at $GITLEAKS_BIN - refusing to push." >&2
+  exit 1
+fi
+if [[ ! -r "$GITLEAKS_CONFIG_FILE" ]]; then
+  echo "pre-push: gitleaks config not found at $GITLEAKS_CONFIG_FILE - refusing to push." >&2
+  exit 1
+fi
+
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
+failed=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Deletion or malformed ref line: nothing to scan.
+  [[ -z "${local_sha:-}" || "$local_sha" =~ ^0+$ ]] && continue
+
+  if [[ "${remote_sha:-}" =~ ^0+$ ]]; then
+    # New branch/tag: scan every commit not already reachable from a remote.
+    if [[ -z "$(git -C "$repo_root" rev-list "$local_sha" --not --remotes 2>/dev/null)" ]]; then
+      continue
+    fi
+    log_opts="$local_sha --not --remotes"
+  else
+    # Existing branch: scan only the new commits.
+    if [[ -z "$(git -C "$repo_root" rev-list "$remote_sha..$local_sha" 2>/dev/null)" ]]; then
+      continue
+    fi
+    log_opts="$remote_sha..$local_sha"
+  fi
+
+  if ! "$GITLEAKS_BIN" git \
+      --config "$GITLEAKS_CONFIG_FILE" \
+      --log-opts "$log_opts" \
+      --redact --no-banner --exit-code 1 \
+      "$repo_root"; then
+    failed=1
+  fi
+done
+
+if [[ "$failed" -ne 0 ]]; then
+  echo "" >&2
+  echo "pre-push: gitleaks found a credential in the commits being pushed - push blocked." >&2
+  echo "Remove the secret from those commits, or add a narrow allowlist entry to" >&2
+  echo "$GITLEAKS_CONFIG_FILE" >&2
+  exit 1
+fi
+
+exit 0
