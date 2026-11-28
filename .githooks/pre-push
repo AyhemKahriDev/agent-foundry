@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Hermes pre-push hook: refuse to push anything containing a credential.
+# pre-push hook: refuse to push anything containing a credential.
 # Local-only file: lives in .git/hooks/pre-push, never committed.
 # Scans just the commits being pushed, so it stays fast on huge repos.
 set -uo pipefail
 
 GITLEAKS_BIN="${GITLEAKS_BIN:-$HOME/.local/bin/gitleaks}"
-GITLEAKS_CONFIG_FILE="${GITLEAKS_CONFIG:-$HOME/.config/gitleaks/hermes.toml}"
+GITLEAKS_CONFIG_FILE="${GITLEAKS_CONFIG:-$HOME/.config/gitleaks/harness.toml}"
 
 if [[ ! -x "$GITLEAKS_BIN" ]]; then
   echo "pre-push: gitleaks not found at $GITLEAKS_BIN - refusing to push." >&2
