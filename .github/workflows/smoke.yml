@@ -1,10 +1,14 @@
 name: smoke
 
 on:
-  push:
-    branches: [main, master]
-  pull_request:
+  # GitHub-hosted Actions are blocked on this account (billing / spending
+  # limit). Re-enable push and pull_request once that is resolved; until then
+  # this runs only when triggered by hand, so every push does not leave a red
+  # check.
   workflow_dispatch:
+  # push:
+  #   branches: [main, master]
+  # pull_request:
 
 permissions:
   contents: read
