@@ -1,0 +1,93 @@
+name: smoke
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Detect stack
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          stack="none"
+          if [ -f package.json ]; then
+            stack="node"
+          elif [ -f pyproject.toml ] || [ -f requirements.txt ] || compgen -G "tests/*.py" > /dev/null; then
+            stack="python"
+          elif [ -f project.godot ]; then
+            stack="godot"
+          elif [ -f index.html ]; then
+            stack="static"
+          fi
+
+          has_lock="false"
+          has_test="false"
+          if [ "$stack" = "node" ]; then
+            if [ -f package-lock.json ]; then
+              has_lock="true"
+            fi
+            if node -e 'const p=require("./package.json"); process.exit(p.scripts && p.scripts.test ? 0 : 1)' 2>/dev/null; then
+              has_test="true"
+            fi
+          fi
+
+          has_requirements="false"
+          if [ -f requirements.txt ]; then
+            has_requirements="true"
+          fi
+
+          {
+            echo "stack=$stack"
+            echo "has_lock=$has_lock"
+            echo "has_test=$has_test"
+            echo "has_requirements=$has_requirements"
+          } >> "$GITHUB_OUTPUT"
+          echo "Detected stack: $stack (lockfile: $has_lock, test script: $has_test, requirements.txt: $has_requirements)"
+
+      - name: Set up Node (with npm cache)
+        if: steps.detect.outputs.stack == 'node' && steps.detect.outputs.has_lock == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Set up Node
+        if: steps.detect.outputs.stack == 'node' && steps.detect.outputs.has_lock != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Node dependencies
+        if: steps.detect.outputs.stack == 'node'
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build
+        if: steps.detect.outputs.stack == 'node'
+        run: npm run build --if-present
+
+      - name: Run tests
+        if: steps.detect.outputs.stack == 'node' && steps.detect.outputs.has_test == 'true'
+        run: npm test
