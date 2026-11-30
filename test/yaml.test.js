@@ -33,7 +33,7 @@ d: 12.5
 e: "a: b"
 f: 'it''s'
 g: plain # trailing comment
-h: "@deepseek-ai/dsh-persona"
+h: "hermess/hermes-persona"
 `);
   assert.equal(value.a, true);
   assert.equal(value.b, false);
@@ -42,7 +42,7 @@ h: "@deepseek-ai/dsh-persona"
   assert.equal(value.e, 'a: b');
   assert.equal(value.f, "it's");
   assert.equal(value.g, 'plain');
-  assert.equal(value.h, '@deepseek-ai/dsh-persona');
+  assert.equal(value.h, 'hermess/hermes-persona');
 });
 
 test('parses literal and folded block scalars with chomping', () => {
@@ -80,7 +80,7 @@ test('emits then parses back the same structure', () => {
     insert: [
       {
         id: 'preset-scout',
-        name: '@deepseek-ai/dsh-agent-preset',
+        name: 'hermess/hermes-agent-preset',
         config: {
           id: 'scout',
           order: 40,
@@ -101,7 +101,7 @@ test('emits then parses back the same structure', () => {
 
 test('quotes values that would otherwise change meaning', () => {
   const text = stringifyYaml({
-    at: '@deepseek-ai/x',
+    at: '@scope/x',
     bool: 'true',
     num: '007',
     colon: 'a: b',
@@ -110,12 +110,12 @@ test('quotes values that would otherwise change meaning', () => {
     plain: 'safe-value',
   });
   const back = parseYaml(text);
-  assert.equal(back.at, '@deepseek-ai/x');
+  assert.equal(back.at, '@scope/x');
   assert.equal(back.bool, 'true');
   assert.equal(back.num, '007');
   assert.equal(back.colon, 'a: b');
   assert.equal(back.hash, 'a # b');
   assert.equal(back.dash, '- leading dash');
   assert.equal(back.plain, 'safe-value');
-  assert.match(text, /"@deepseek-ai\/x"/);
+  assert.match(text, /"@scope\/x"/);
 });

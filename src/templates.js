@@ -13,7 +13,7 @@ description: ${JSON.stringify(summary)}
 license: Apache-2.0
 conscience: standard
 tags: []
-targets: [dsh-preset, letta-af, character-card-v2, system-prompt]
+targets: [hermes-preset, letta-af, character-card-v2, system-prompt]
 preset:
   order: 50
 `;
@@ -50,7 +50,7 @@ memory:
     strategy: rolling-summary
 
   longTerm:
-    # none | dsh-storage | agent-range | mem0 | cognee | graphiti
+    # none | hermes-storage | agent-range | mem0 | cognee | graphiti
     provider: none
     retentionDays: 90
     kinds: [facts, decisions, preferences]
@@ -80,7 +80,7 @@ cognition:
 
   const behaviorYaml = `# What it may do, and where it stops.
 runtime:
-  target: dsh
+  target: hermes
   timeContext: true
   model:
     provider: opencode-go

@@ -12,7 +12,7 @@ export class SpecError extends Error {
   }
 }
 
-export const TARGETS = ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt'];
+export const TARGETS = ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt'];
 
 export const TOOL_CATALOG = {
   fs: { aliases: ['fs', 'files'], writes: true },
@@ -59,7 +59,7 @@ const DEFAULTS = {
     },
   },
   behavior: {
-    runtime: { target: 'dsh', timeContext: true },
+    runtime: { target: 'hermes', timeContext: true },
     tools: { allow: [], deny: [], limits: { maxSteps: 24, timeoutSeconds: 600 } },
     permissions: { fileWrite: 'workspace', shell: 'ask', network: 'allow' },
     output: { contract: 'concise-markdown', language: 'en' },

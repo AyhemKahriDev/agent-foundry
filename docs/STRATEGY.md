@@ -26,7 +26,7 @@ targets the existing ones.
 1. **One coupled artefact.** Identity + memory policy + behaviour + probes in one folder with
    one hash. Today those are four ecosystems that cannot reference each other.
 2. **A compiler, not a converter.** Four targets share one prompt-composition path, so a
-   persona provably cannot drift between DSH, Letta, a character card, and a raw system
+   persona provably cannot drift between Hermes, Letta, a character card, and a raw system
    message. Adding a fifth target is a renderer, not a fork.
 3. **Fidelity as a first-class output.** Probes are part of the artefact. The score, not the
    prompt, becomes the thing you review.
@@ -53,7 +53,7 @@ guardrails.
 
 Three reasons this is the stronger position, not just the safer one:
 
-- **It is already commoditised.** `Spiritual-Spell-Red-Teaming` 5.2k★, `dsh-jailbreak-workflow`
+- **It is already commoditised.** `Spiritual-Spell-Red-Teaming` 5.2k★, `hermes-jailbreak-workflow`
   1.25k★, `jailbreak_llms` 3.9k★ with 15,140 prompts, `Awesome-Jailbreak-on-LLMs` 2k★. A new
   entrant adds nothing and can be delisted at any time.
 - **It destroys the standard.** A spec format is adopted by people who need it to be
@@ -85,11 +85,11 @@ in a diff. The UI in P2 is a convenience over a working compiler, never a substi
 
 ### Why the app is standalone, not a plugin
 
-The first version of this roadmap put the UI inside DeepSeek Harness as a plugin page. It was
+The first version of this roadmap put the UI inside Hermes as a plugin page. It was
 the wrong shape: a spec format that lives inside one runtime is not a format, it is that
 runtime's config UI. The app now runs as its own process on its own URL, talks to a
-filesystem root it owns, and reaches DSH the same way it reaches Letta — by compiling to a
-target. The plugin page is gone from the roadmap on purpose; the `dsh-preset` renderer is
+filesystem root it owns, and reaches Hermes the same way it reaches Letta — by compiling to a
+target. The plugin page is gone from the roadmap on purpose; the `hermes-preset` renderer is
 what remains, and it has to compete with the other three targets on equal terms.
 
 ## Where the leverage compounds
@@ -109,7 +109,7 @@ runner (P3) matters more than the editor (P2).
 
 | Risk | Response |
 |---|---|
-| Runtime schemas move under us (DSH presets, `.af`) | Pin `engines`, validate at render, fail loudly instead of emitting a broken preset, keep golden tests |
+| Runtime schemas move under us (Hermes presets, `.af`) | Pin `engines`, validate at render, fail loudly instead of emitting a broken preset, keep golden tests |
 | A well-funded runtime ships its own spec format | Stay neutral across runtimes; the format's value is that it targets several. Ship an importer for theirs |
 | Eval non-determinism makes numbers look like noise | Seeded runs, N=3, report distributions and explicit "insufficient samples" |
 | The studio becomes the product and the format rots | P1 acceptance criteria are tested first; the UI cannot land before the compiler is green |
@@ -119,7 +119,7 @@ runner (P3) matters more than the editor (P2).
 
 1. **Internal first.** Use it on one real agent, in one real repo, for a month. If the spec
    cannot describe an agent we actually run, it is wrong.
-2. **Preset ecosystem.** DSH presets with 400–1,250★ demonstrate that a good preset spreads.
+2. **Preset ecosystem.** Hermes presets with 400–1,250★ demonstrate that a good preset spreads.
    Publish a small set of well-specified agents and let people fork the spec, not the patch.
 3. **Interop before advocacy.** Ship importers (`.af`, character card, plain system prompt)
    before asking anyone to author a new format.

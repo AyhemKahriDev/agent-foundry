@@ -10,7 +10,7 @@
       "type": "object",
       "additionalProperties": true,
       "properties": {
-        "target": { "type": "string", "default": "dsh" },
+        "target": { "type": "string", "default": "hermes" },
         "timeContext": { "type": "boolean", "default": true },
         "model": {
           "oneOf": [

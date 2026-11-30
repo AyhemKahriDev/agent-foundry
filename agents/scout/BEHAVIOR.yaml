@@ -1,5 +1,5 @@
 runtime:
-  target: dsh
+  target: hermes
   timeContext: true
   model:
     provider: opencode-go

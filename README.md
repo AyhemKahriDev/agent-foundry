@@ -72,7 +72,7 @@ agents/scout/
 
 | Target | Output | Consumer |
 |---|---|---|
-| `dsh-preset` | Cordis YAML patch | DeepSeek Harness agent preset |
+| `hermes-preset` | Cordis YAML patch | Hermes agent preset |
 | `letta-af` | `.af` JSON | Letta / MemGPT stateful agents |
 | `character-card-v2` | card JSON | SillyTavern and compatible frontends |
 | `system-prompt` | text + JSON sidecar | anything that takes a system message |

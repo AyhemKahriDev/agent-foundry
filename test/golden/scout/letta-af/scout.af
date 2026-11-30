@@ -36,7 +36,7 @@
         "target": "letta-af",
         "agent": "scout",
         "agentVersion": "0.1.0",
-        "specHash": "dfb668ce0937cff69f9e4cc2f83e6cc0d164345d40994b9b175f50225a6abbb1",
+        "specHash": "ffbff74a0c475597f7a75cb1d53713db1b5d1756bec5018d1c325b6bff830c54",
         "license": "Apache-2.0",
         "x_foundry": {
           "tools_required": [
@@ -112,7 +112,7 @@
     "target": "letta-af",
     "agent": "scout",
     "agentVersion": "0.1.0",
-    "specHash": "dfb668ce0937cff69f9e4cc2f83e6cc0d164345d40994b9b175f50225a6abbb1",
+    "specHash": "ffbff74a0c475597f7a75cb1d53713db1b5d1756bec5018d1c325b6bff830c54",
     "license": "Apache-2.0",
     "format": "agent-file"
   }

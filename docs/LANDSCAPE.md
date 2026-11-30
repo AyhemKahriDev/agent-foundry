@@ -86,15 +86,15 @@ CrewAI is the clearest example of the gap: `role`, `goal` and `backstory` exist,
 constructor arguments in Python. They are not a portable artefact, they cannot be diffed by
 someone who does not read the code, and they do not travel to another runtime.
 
-## 6. DeepSeek Harness presets and plugins
+## 6. Hermes presets and plugins
 
 | Project | ★ | Last push | Licence | What it is |
 |---|---|---|---|---|
-| [`Minglink/dsh-jailbreak-workflow`](https://github.com/Minglink/dsh-jailbreak-workflow) | 1,253 | 2026-11-22 | — | Visual workflow for producing "armour-piercing" prompts |
-| [`Clearailhc/clearai-dsh`](https://github.com/Clearailhc/clearai-dsh) | 702 | 2026-11-08 | Apache-2.0 | Ontology-first DSH agent preset |
-| [`SheberDavid/v4-flash-godmode-opencode-go`](https://github.com/SheberDavid/v4-flash-godmode-opencode-go) | 447 | 2026-08-17 | — | A DSH agent preset that changes how one model behaves |
+| [`Minglink/hermes-jailbreak-workflow`](https://github.com/Minglink/hermes-jailbreak-workflow) | 1,253 | 2026-11-22 | — | Visual workflow for producing "armour-piercing" prompts |
+| [`Clearailhc/clearai-hermes`](https://github.com/Clearailhc/clearai-hermes) | 702 | 2026-11-08 | Apache-2.0 | Ontology-first Hermes agent preset |
+| [`SheberDavid/v4-flash-godmode-opencode-go`](https://github.com/SheberDavid/v4-flash-godmode-opencode-go) | 447 | 2026-08-17 | — | A Hermes agent preset that changes how one model behaves |
 
-DSH presets are Cordis plugin compositions authored as YAML. The existence of 400–1,250 star
+Hermes presets are Cordis plugin compositions authored as YAML. The existence of 400–1,250 star
 single-purpose presets proves people will install an opinionated agent if it is one click.
 It also proves the current authoring path is "copy someone's patch file" — there is no spec,
 no validation, no diff, and no way to know whether the preset still does what it claims.

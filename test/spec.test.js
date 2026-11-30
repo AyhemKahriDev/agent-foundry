@@ -20,7 +20,7 @@ test('loads the example agent with defaults filled in', () => {
   assert.equal(spec.manifest.version, '0.1.0');
   assert.equal(spec.conscience.id, 'standard');
   assert.equal(spec.conscience.fallback, false);
-  assert.deepEqual(spec.targets, ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt']);
+  assert.deepEqual(spec.targets, ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt']);
   assert.deepEqual(spec.behavior.tools.allow, ['fs', 'fs-search', 'web', 'todo', 'ask-user']);
   assert.deepEqual(spec.behavior.tools.deny, ['bash', 'subagent']);
   assert.equal(spec.brain.memory.recall.topK, 10);
@@ -58,7 +58,7 @@ test('defaults apply when BRAIN/BEHAVIOR/EVALS are absent', () => {
     assert.equal(spec.brain.memory.recall.strategy, 'hybrid');
     assert.equal(spec.behavior.permissions.fileWrite, 'workspace');
     assert.equal(spec.evals.runs, 3);
-    assert.deepEqual(spec.targets, ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt']);
+    assert.deepEqual(spec.targets, ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt']);
   } finally {
     cleanup(dir);
   }
