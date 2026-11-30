@@ -79,6 +79,51 @@ agents/scout/
 
 Full field reference: [docs/SPEC.md](docs/SPEC.md).
 
+## Importing an agent that already exists
+
+Nobody should retype an agent to get a proof. `foundry import` reads what you already have:
+
+```bash
+foundry import mira.card.json                 # character card v2 (and v1)
+foundry import scout.af                       # Letta agent file
+foundry import AGENTS.md                      # repo instructions or a SOUL.md
+foundry import scout.cordis.patch.yml         # a compiled Hermes preset
+foundry import prompt.txt --name otter        # a plain system prompt
+cat prompt.txt | foundry import - --name otter
+```
+
+The format is detected from the content, not the extension. The importer writes a full spec —
+`SOUL.md` from the description/personality/scenario/greeting, `BEHAVIOR.yaml` from the declared
+tools and permissions, defaults for `BRAIN.yaml`, and a starter `EVALS.yaml` generated from the
+imported claims — then lints it and prints what it could not carry over.
+
+Sources without a tool policy (character cards, plain prompts) are imported **least privilege**:
+no tools, no writes, no network. Nothing is invented to fill the gap.
+
+```bash
+foundry import card.json --into agents --dry-run   # show what would be written
+foundry import card.json --into agents --json      # machine-readable result
+```
+
+## Gating a change in CI
+
+```bash
+foundry eval agents/scout --json > baseline.json   # once, on a known-good revision
+foundry ci agents/scout --baseline baseline.json   # in every pull request
+```
+
+`ci` runs the probes, pairs each score with the baseline by probe id, and exits 1 when the run
+misses its own thresholds, when any probe drops beyond `--max-regression` (default 0.1), or when
+a baseline probe is missing from the current spec. Reports are written where you ask:
+
+```bash
+foundry ci agents/scout --baseline baseline.json \
+  --junit foundry-junit.xml --sarif foundry.sarif
+```
+
+A composite action is included at `.github/actions/foundry-check` and takes the agent path, the
+baseline, the endpoint (base URL / model / key from secrets) and the report paths.
+
 ## Measuring
 
 `EVALS.yaml` holds the probes: a prompt, a rubric, and how many times to repeat. Running them
@@ -126,10 +171,12 @@ The same compiler without the UI:
 
 ```bash
 node bin/foundry.mjs init agents/my-agent
+node bin/foundry.mjs import mira.card.json --into agents
 node bin/foundry.mjs lint agents/scout
 node bin/foundry.mjs inspect agents/scout
 node bin/foundry.mjs render agents/scout --out render
 node bin/foundry.mjs eval agents/scout
+node bin/foundry.mjs ci agents/scout --baseline baseline.json
 node bin/foundry.mjs diff agents/scout
 node bin/foundry.mjs promote agents/scout --message "what changed"
 node bin/foundry.mjs bundle agents/scout
@@ -200,4 +247,4 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
 
-158 tests, no runtime dependencies: `node --test`.
+174 tests, no runtime dependencies: `node --test`.

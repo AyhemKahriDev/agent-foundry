@@ -16,6 +16,14 @@ import { blankAgent } from '../src/templates.js';
 import { runAndSave, createRunStore, createProvider, createStubProvider, evalConfigFromEnv } from '../src/eval/index.js';
 import { diffSpec, summariseChanges, preview } from '../src/spec/diff.js';
 import { createPromotionStore, promote, PromoteError } from '../src/spec/promote.js';
+import { importSource } from '../src/import/index.js';
+import {
+  compareRuns,
+  toJunit,
+  toSarif,
+  readBaseline,
+  DEFAULT_REGRESSION_FLOOR,
+} from '../src/ci/report.js';
 import {
   BundleError,
   bundleFileName,
@@ -85,10 +93,12 @@ function help() {
       '',
       bold('Usage'),
       line('foundry init <dir>', 'scaffold a blank agent'),
+      line('foundry import <file|-> [--into <dir>]', 'build a spec from a card, .af, AGENTS.md, preset or prompt'),
       line('foundry lint <dir|parent>', 'validate one agent or every agent in a folder'),
       line('foundry inspect <dir>', 'print the normalized spec and its content hash'),
       line('foundry render <dir> --out <dir>', 'compile the spec into every enabled target'),
       line('foundry eval <dir>', "run the agent's probes and score fidelity"),
+      line('foundry ci <dir> --baseline <run>', 'gate a change against a pinned run; exits 1 on regression'),
       line('foundry diff <dir> [<other>]', 'compare against the last promotion, or two specs'),
       line('foundry promote <dir>', 'record a revision once its evals pass'),
       line('foundry bundle <dir> [--out <file>]', 'export an agent as one portable JSON file'),
@@ -105,12 +115,17 @@ function help() {
       line('--stub', 'eval: use the deterministic stub provider (offline)'),
       line('--stub-score <0..1>', 'eval: score the stub judge returns (default 1)'),
       line('--no-save', 'eval: do not write the run to the history'),
+      line('--baseline <file>', 'ci: the run to compare against (a saved run JSON)'),
+      line('--max-regression <n>', 'ci: largest tolerated drop per probe (default 0.1)'),
+      line('--junit <file>', 'ci: write a JUnit XML report'),
+      line('--sarif <file>', 'ci: write a SARIF 2.1.0 report'),
       line('--runs-dir <dir>', 'eval: where run history lives (default ./.foundry/runs)'),
       line('--store-dir <dir>', 'diff/promote: where promotions live (default ./.foundry)'),
       line('--message <text>', 'promote: note recorded in the changelog'),
       line('--out <file>', 'bundle: where to write it (default ./<name>-<version>.bundle.json)'),
-      line('--into <dir>', 'unbundle: agents folder to import into (default .)'),
+      line('--into <dir>', 'import/unbundle: where the spec is written (default ./agents, ./)'),
       line('--as <name>', 'unbundle: import under a different name'),
+      line('--name <name>', 'import: override the detected agent name'),
       '',
     ].join('\n'),
   );
@@ -235,6 +250,93 @@ function runInspect(path, flags) {
   process.stdout.write(`  hash         ${spec.hash}\n`);
 }
 
+function readStdin() {
+  return new Promise((resolvePromise, reject) => {
+    let data = '';
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (chunk) => {
+      data += chunk;
+    });
+    process.stdin.on('end', () => resolvePromise(data));
+    process.stdin.on('error', reject);
+  });
+}
+
+async function runImport(source, flags) {
+  if (!source) fail('import needs a file, or - for stdin');
+  const text = source === '-' ? await readStdin() : readFileSync(resolve(source), 'utf8');
+  if (!text.trim()) fail('the source is empty');
+
+  let result;
+  try {
+    result = importSource({
+      text,
+      filename: source === '-' ? '' : source,
+      name: typeof flags.name === 'string' ? flags.name : null,
+      title: typeof flags.title === 'string' ? flags.title : null,
+    });
+  } catch (error) {
+    fail(`could not import: ${error.message}`);
+  }
+
+  const into = resolve(typeof flags.into === 'string' ? flags.into : 'agents');
+  const target = join(into, result.name);
+  const relativeTarget = relative(process.cwd(), target) || '.';
+
+  if (flags['dry-run']) {
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify({ ...result, path: null }, null, 2)}\n`);
+      return;
+    }
+    process.stdout.write(
+      `${green('detected')} ${result.format} → ${bold(result.name)} ${dim(`(${Object.keys(result.files).length} files)`)}\n`,
+    );
+    for (const [file, content] of Object.entries(result.files)) {
+      process.stdout.write(`  ${dim(file.padEnd(14))} ${content.length} chars\n`);
+    }
+    for (const note of result.notes) process.stdout.write(`  ${yellow('!')} ${note}\n`);
+    process.stdout.write(`${dim('nothing written (dry run)')}\n`);
+    return;
+  }
+
+  if (existsSync(target) && readdirSync(target).length > 0 && !flags.force) {
+    fail(`refusing to write into non-empty ${relativeTarget} (use --force)`);
+  }
+  mkdirSync(target, { recursive: true });
+  for (const [file, content] of Object.entries(result.files)) {
+    writeFileSync(join(target, file), content, 'utf8');
+  }
+
+  const spec = loadAgent(target);
+  const lint = lintSpec(spec);
+
+  if (flags.json) {
+    process.stdout.write(
+      `${JSON.stringify(
+        { name: result.name, format: result.format, path: target, notes: result.notes, lint },
+        null,
+        2,
+      )}\n`,
+    );
+  } else {
+    process.stdout.write(
+      `${green('imported')} ${result.format} → ${agentSummary(spec)}  ${dim(relativeTarget)}\n`,
+    );
+    for (const note of result.notes) process.stdout.write(`  ${yellow('!')} ${note}\n`);
+    const counts = [
+      `${lint.errors.length} error(s)`,
+      `${lint.warnings.length} warning(s)`,
+      `${lint.infos.length} info(s)`,
+    ].join(dim(' · '));
+    process.stdout.write(`  ${counts}\n`);
+    for (const item of [...lint.errors, ...lint.warnings]) {
+      process.stdout.write(`  ${item.severity === 'error' ? red('error') : yellow('warn ')}  ${item.code}  ${item.message}\n`);
+    }
+    process.stdout.write(`next: foundry eval ${relativeTarget} --dry-run\n`);
+  }
+  if (lint.errors.length) process.exitCode = 1;
+}
+
 function runInit(dir, flags) {
   const target = resolve(typeof dir === 'string' ? dir : '.');
   const name = typeof flags.name === 'string' ? flags.name : target.split('/').filter(Boolean).pop();
@@ -318,6 +420,133 @@ async function runEval(path, flags) {
     }
     if (run.verdict === 'fail' || run.verdict === 'insufficient') process.exitCode = 1;
   }
+}
+
+async function runCi(path, flags) {
+  if (!flags.baseline) fail('ci needs a baseline: pass --baseline <saved-run.json>');
+  const baselinePath = resolve(flags.baseline);
+  if (!existsSync(baselinePath)) fail(`no baseline at ${baselinePath}`);
+
+  let baseline;
+  try {
+    baseline = readBaseline(readFileSync(baselinePath, 'utf8'));
+  } catch (error) {
+    fail(`baseline is unusable: ${error.message}`);
+  }
+
+  const floor =
+    flags['max-regression'] === undefined ? DEFAULT_REGRESSION_FLOOR : Number(flags['max-regression']);
+  if (!Number.isFinite(floor) || floor < 0 || floor > 1) {
+    fail('--max-regression must be a number between 0 and 1');
+  }
+
+  const spec = loadAgent(path);
+  const probes = spec.evals.probes ?? [];
+  const runs = Number(flags.runs ?? spec.evals.runs ?? 3);
+  const config = evalConfigFromEnv();
+  const provider = flags.stub ? createStubProvider(stubScript(flags, probes)) : config ? createProvider(config) : null;
+  if (!provider && !flags['dry-run']) {
+    fail(
+      'no model configured for evals.\n' +
+        '  set FOUNDRY_BASE_URL (and FOUNDRY_API_KEY, FOUNDRY_MODEL) to an OpenAI-compatible endpoint,\n' +
+        '  or pass --stub for an offline plumbing check.',
+    );
+  }
+
+  const store = flags['no-save']
+    ? null
+    : createRunStore({ root: resolve(flags['runs-dir'] ?? join(process.cwd(), '.foundry', 'runs')) });
+  const model = flags.stub ? 'stub' : (config?.model ?? spec.behavior.runtime?.model?.model ?? null);
+  const judgeModel = flags.stub ? 'stub' : (config?.judgeModel ?? model);
+
+  const { run } = await runAndSave(spec, {
+    store,
+    provider,
+    model,
+    judgeModel,
+    runs,
+    dryRun: Boolean(flags['dry-run']),
+  });
+
+  const report = compareRuns(run, baseline, { floor });
+
+  if (run.mode === 'dry-run') {
+    if (flags.json) {
+      process.stdout.write(`${JSON.stringify({ report: { ok: true, dryRun: true }, run: { mode: run.mode } }, null, 2)}\n`);
+    } else {
+      process.stdout.write(`${agentSummary(spec)}  ${dim('dry run: probes valid, nothing compared')}\n`);
+    }
+    return;
+  }
+
+  const written = [];
+  if (typeof flags.junit === 'string') {
+    const out = resolve(flags.junit);
+    writeFileSync(out, toJunit(report, { agent: spec.manifest.name }), 'utf8');
+    written.push(out);
+  }
+  if (typeof flags.sarif === 'string') {
+    const out = resolve(flags.sarif);
+    const sarif = toSarif(report, {
+      agent: spec.manifest.name,
+      specPath: relative(process.cwd(), resolve(path)) || '.',
+    });
+    writeFileSync(out, `${JSON.stringify(sarif, null, 2)}\n`, 'utf8');
+    written.push(out);
+  }
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify({ report, junit: flags.junit ?? null, sarif: flags.sarif ?? null }, null, 2)}\n`);
+  } else {
+    const baselineWhen = report.baselineCreatedAt ? report.baselineCreatedAt.replace('T', ' ').slice(0, 19) : 'unknown';
+    process.stdout.write(
+      `${agentSummary(spec)}  ${dim(`baseline ${baselineWhen}`)}  ` +
+        `${bold(`overall ${formatScore(report.currentOverall)}`)}` +
+        `${report.overallDelta !== null ? dim(` (${signed(report.overallDelta)})`) : ''}\n`,
+    );
+    for (const probe of report.probes) {
+      const mark =
+        probe.status === 'regression'
+          ? red('regression')
+          : probe.status === 'improved'
+            ? green('improved')
+            : probe.status === 'added'
+              ? cyan('added')
+              : probe.status === 'unmeasured'
+                ? yellow('unmeasured')
+                : dim('stable');
+      const delta = probe.delta === null ? '  — ' : signed(probe.delta).padStart(6);
+      process.stdout.write(
+        `  ${probe.id.padEnd(20)} ${String(probe.kind).padEnd(11)} ` +
+          `${formatScore(probe.previous).padStart(4)} → ${formatScore(probe.current).padEnd(4)} ${delta}  ${mark}\n`,
+      );
+    }
+    for (const gone of report.missing) {
+      process.stdout.write(`  ${gone.id.padEnd(20)} ${String(gone.kind).padEnd(11)} missing from the current spec\n`);
+    }
+    if (run.mode === 'stub') {
+      process.stdout.write(`  ${yellow('!')} stub run: synthetic judge scores; not evidence\n`);
+    }
+    const blocking =
+      report.regressions.length +
+      report.missing.length +
+      (report.verdict !== 'pass' && !report.regressions.length && !report.missing.length ? 1 : 0);
+    process.stdout.write(
+      `verdict: ${report.ok ? green('pass') : red(`fail (${blocking} blocking)`)}` +
+        `${blocking ? dim(` · noise floor ${floor}`) : ''}\n`,
+    );
+    for (const out of written) process.stdout.write(`wrote ${relative(process.cwd(), out)}\n`);
+  }
+
+  if (!report.ok) process.exitCode = 1;
+}
+
+function signed(value) {
+  return `${value > 0 ? '+' : ''}${value.toFixed(2)}`;
+}
+
+function formatScore(value) {
+  return typeof value === 'number' ? value.toFixed(2) : '—';
 }
 
 function printRun(spec, run, drift) {
@@ -602,9 +831,16 @@ async function main() {
       case 'init':
         runInit(positional[0], flags);
         break;
+      case 'import':
+        await runImport(positional[0], flags);
+        break;
       case 'eval':
         if (!positional[0]) fail('eval needs a path');
         await runEval(positional[0], flags);
+        break;
+      case 'ci':
+        if (!positional[0]) fail('ci needs a path');
+        await runCi(positional[0], flags);
         break;
       case 'diff':
         if (!positional[0]) fail('diff needs a path');

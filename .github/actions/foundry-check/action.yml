@@ -1,0 +1,85 @@
+name: Foundry behaviour check
+description: Run an agent's probes and fail the job when it regresses against a pinned baseline.
+author: Agent Foundry
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  agent:
+    description: Path to the agent spec folder, relative to the repository root.
+    required: true
+  baseline:
+    description: Path to a saved run JSON (the baseline to compare against).
+    required: true
+  runs:
+    description: Repeats per probe.
+    required: false
+    default: '3'
+  max-regression:
+    description: Largest tolerated drop per probe before the job fails.
+    required: false
+    default: '0.1'
+  base-url:
+    description: OpenAI-compatible base URL (for example https://api.example.com/v1).
+    required: false
+  api-key:
+    description: API key for the endpoint. Pass from secrets; never inline it.
+    required: false
+  model:
+    description: Model id to evaluate.
+    required: false
+  junit:
+    description: Where to write the JUnit report.
+    required: false
+    default: foundry-junit.xml
+  sarif:
+    description: Where to write the SARIF report.
+    required: false
+    default: foundry.sarif
+  node-version:
+    description: Node version used to run the CLI.
+    required: false
+    default: '20'
+
+outputs:
+  junit:
+    description: Path to the JUnit report.
+    value: ${{ inputs.junit }}
+  sarif:
+    description: Path to the SARIF report.
+    value: ${{ inputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Gate behaviour on the baseline
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        FOUNDRY_BASE_URL: ${{ inputs.base-url }}
+        FOUNDRY_API_KEY: ${{ inputs.api-key }}
+        FOUNDRY_MODEL: ${{ inputs.model }}
+      run: |
+        set -euo pipefail
+        node "${{ github.workspace }}/bin/foundry.mjs" ci "${{ inputs.agent }}" \
+          --baseline "${{ inputs.baseline }}" \
+          --runs "${{ inputs.runs }}" \
+          --max-regression "${{ inputs.max-regression }}" \
+          --junit "${{ inputs.junit }}" \
+          --sarif "${{ inputs.sarif }}"
+
+    - name: Upload reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: foundry-reports
+        path: |
+          ${{ inputs.junit }}
+          ${{ inputs.sarif }}
+        if-no-files-found: ignore

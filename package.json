@@ -1,7 +1,22 @@
 {
   "name": "agent-foundry",
   "version": "0.3.0",
-  "private": true,
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "web/",
+    "server/",
+    "agents/scout/",
+    "docs/SPEC.md",
+    "docs/REVOLUTION.md",
+    "README.md",
+    "LICENSE"
+  ],
   "description": "Author, compile and prove an agent's soul, brain and behavior. Standalone app and CLI.",
   "type": "module",
   "license": "Apache-2.0",
