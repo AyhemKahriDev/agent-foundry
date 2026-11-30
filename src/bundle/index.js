@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadAgent } from '../spec/load.js';
 import { EDITABLE, isEditable, readSpecFiles } from '../spec/files.js';
+import { verifyProof } from '../proof/index.js';
 
 export const BUNDLE_FORMAT = 'agent-foundry-bundle';
 export const BUNDLE_VERSION = 1;
@@ -24,7 +25,7 @@ export class BundleError extends Error {
  * verify that it arrived intact. It is not a container format — no archives,
  * no binary payloads, nothing that needs a parser to inspect.
  */
-export function exportBundle(spec, { files, exportedAt = new Date().toISOString() } = {}) {
+export function exportBundle(spec, { files, exportedAt = new Date().toISOString(), proof = null } = {}) {
   const contents = files ?? readSpecFiles(spec.root);
   if (!contents['agent.yaml'] && !contents['agent.json']) {
     throw new BundleError('cannot export: agent.yaml is missing');
@@ -48,6 +49,7 @@ export function exportBundle(spec, { files, exportedAt = new Date().toISOString(
       description: spec.manifest.description ?? null,
     },
     files: selected,
+    ...(proof ? { proof } : {}),
   };
 }
 
@@ -123,7 +125,17 @@ export function verifyBundle(input) {
         actual: spec.hash,
       });
     }
-    return { bundle, spec, hash: spec.hash, files: bundle.files };
+    let proof = null;
+    if (bundle.proof) {
+      const result = verifyProof(bundle.proof, { spec });
+      if (!result.ok) {
+        throw new BundleError('bundle proof does not verify against its contents', 422, {
+          checks: result.checks.filter((check) => !check.ok),
+        });
+      }
+      proof = { proofHash: bundle.proof.proofHash, signed: result.signed, verdict: bundle.proof.run?.verdict };
+    }
+    return { bundle, spec, hash: spec.hash, files: bundle.files, proof };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -177,6 +189,9 @@ export function importBundle(bundle, { agentsRoot, force = false, as = null } = 
     path: dir,
     hash: verified.hash,
     renamed: targetName !== verified.spec.manifest.name,
+    proof: targetName === verified.spec.manifest.name ? verified.proof : null,
+    proofBody: targetName === verified.spec.manifest.name ? (verified.bundle.proof ?? null) : null,
+    proofDropped: targetName !== verified.spec.manifest.name && Boolean(verified.proof),
   };
 }
 

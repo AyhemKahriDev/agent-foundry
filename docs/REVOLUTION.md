@@ -382,9 +382,11 @@ Sequencing rule: R2 is not allowed to slip behind R3. Proof without attribution 
 attribution without proof is a cool demo. Together they are the product.
 
 **Delivered so far.** R0 at `9b65f68` (renderers tracked, judge/harness provenance, content-addressed
-runs) and R1 at `b92a414` (five importers, `foundry ci` with JUnit/SARIF, composite action,
-publishable package). Both proven from a fresh `git clone`: 174 tests, 171 pass, 0 fail, plus
-render → import → eval → ci in the clone.
+runs), R1 at `b92a414` (five importers, `foundry ci` with JUnit/SARIF, composite action, publishable
+package), and R2 (sealed proofs: spec + artifact + probe + judge hashes, Ed25519 signature, offline
+`verify`, proof-gated promotion, bundles that carry their evidence). Proven from a fresh
+`git clone`: 191 tests, 188 pass, 0 fail, plus render → import → eval → ci → prove → verify in the
+clone.
 
 ---
 

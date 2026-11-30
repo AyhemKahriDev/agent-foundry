@@ -124,6 +124,43 @@ foundry ci agents/scout --baseline baseline.json \
 A composite action is included at `.github/actions/foundry-check` and takes the agent path, the
 baseline, the endpoint (base URL / model / key from secrets) and the report paths.
 
+## Sealing a proof
+
+```bash
+foundry prove agents/scout                          # run the probes, seal the result
+foundry verify .foundry/proofs/scout/<hash>.json --spec agents/scout
+```
+
+A proof is one JSON file, about 3 kB, holding: the spec hash, a hash of every rendered target,
+the probe-set hash, the judge (model, prompt hash, temperature, sampling), the harness version,
+the run summary, and an Ed25519 signature over all of it. `foundry verify` recomputes every hash
+from the spec and checks the signature — offline, with no account and no network.
+
+It is evidence about bytes, not a credential. A self-signed proof shows the file was not edited
+after sealing; it does not prove who sealed it. Pass `--key <pem>` (PKCS#8 Ed25519) for a stable
+signer, or `--no-sign` for a hash-only proof, and `--require-signature` to refuse unsigned ones.
+
+Promotion can consume a proof instead of a pointer into run history:
+
+```bash
+foundry promote agents/scout --proof .foundry/proofs/scout/<hash>.json
+```
+
+The promotion is refused if the proof does not verify, if it describes a different spec, or if it
+came from the stub provider. The snapshot stores the proof hash, the judge and the harness — and
+the changelog records the proof hash beside the score.
+
+Bundles can carry the proof to another machine, where it is re-verified against the reconstructed
+spec before anything is written:
+
+```bash
+foundry bundle agents/scout --proof proof.json --out scout.bundle.json
+foundry unbundle scout.bundle.json --into agents     # proof is verified, then saved
+```
+
+Renaming on import invalidates the proof (the name is part of the spec), so `--as` drops it and
+says so.
+
 ## Measuring
 
 `EVALS.yaml` holds the probes: a prompt, a rubric, and how many times to repeat. Running them
@@ -247,4 +284,4 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
 
-174 tests, no runtime dependencies: `node --test`.
+191 tests, no runtime dependencies: `node --test`.

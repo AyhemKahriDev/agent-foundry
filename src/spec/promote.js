@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { toComparable } from './diff.js';
+import { validateProofForPromotion, ProofError } from '../proof/index.js';
 
 /**
  * Promotion: the moment a spec revision is declared good.
@@ -56,7 +57,8 @@ export function createPromotionStore({ root }) {
       const path = changelogPath(agent);
       const previous = existsSync(path) ? readFileSync(path, 'utf8') : `# ${agent} changelog\n\n`;
       const score = entry.score !== null && entry.score !== undefined ? ` · score ${entry.score}` : '';
-      const line = `- ${entry.at} **${entry.version}** \`${entry.specHash.slice(0, 8)}\`${score}${entry.message ? ` — ${entry.message}` : ''}\n`;
+      const proof = entry.proofHash ? ` · proof ${entry.proofHash.slice(0, 12)}` : '';
+      const line = `- ${entry.at} **${entry.version}** \`${entry.specHash.slice(0, 8)}\`${score}${proof}${entry.message ? ` — ${entry.message}` : ''}\n`;
       writeFileSync(path, previous + line, 'utf8');
       return path;
     },
@@ -87,6 +89,7 @@ export function promote(spec, options = {}) {
   const {
     store,
     run = null,
+    proof = null,
     message = '',
     force = false,
     lint = null,
@@ -103,7 +106,18 @@ export function promote(spec, options = {}) {
     );
   }
 
-  if (!force && (!run || run.specHash !== spec.hash || run.verdict !== 'pass')) {
+  let proofHash = null;
+  let signed = false;
+  if (proof) {
+    try {
+      validateProofForPromotion(proof, { spec, force });
+    } catch (error) {
+      if (error instanceof ProofError) throw new PromoteError(`cannot promote: ${error.message}`);
+      throw error;
+    }
+    proofHash = proof.proofHash;
+    signed = Boolean(proof.signature);
+  } else if (!force && (!run || run.specHash !== spec.hash || run.verdict !== 'pass')) {
     throw new PromoteError(
       'cannot promote: this exact spec has no passing eval run',
       run ? { runSpecHash: run.specHash, specHash: spec.hash, verdict: run.verdict } : null,
@@ -111,14 +125,15 @@ export function promote(spec, options = {}) {
   }
 
   const at = now().toISOString();
-  const snapshot = {
-    agent: spec.manifest.name,
-    version: spec.manifest.version,
-    specHash: spec.hash,
-    createdAt: at,
-    message,
-    forced: Boolean(force),
-    run: run
+  const evidence = proof
+    ? {
+        runId: proof.run?.runId ?? null,
+        verdict: proof.run?.verdict ?? null,
+        mode: proof.run?.mode ?? null,
+        overall: proof.run?.scores?.overall ?? null,
+        createdAt: proof.run?.createdAt ?? null,
+      }
+    : run
       ? {
           runId: run.runId ?? null,
           verdict: run.verdict,
@@ -126,8 +141,26 @@ export function promote(spec, options = {}) {
           overall: run.scores?.overall ?? null,
           createdAt: run.createdAt ?? null,
         }
+      : null;
+
+  const snapshot = {
+    agent: spec.manifest.name,
+    version: spec.manifest.version,
+    specHash: spec.hash,
+    createdAt: at,
+    message,
+    forced: Boolean(force),
+    run: evidence,
+    proof: proof
+      ? {
+          proofHash,
+          signed,
+          judge: proof.judge ?? null,
+          harness: proof.harness ?? null,
+          runHash: proof.run?.runHash ?? null,
+        }
       : null,
-    score: run?.scores?.overall ?? null,
+    score: evidence?.overall ?? null,
     spec: toComparable(spec),
   };
 
@@ -138,6 +171,7 @@ export function promote(spec, options = {}) {
     specHash: spec.hash,
     message,
     score: typeof snapshot.score === 'number' ? snapshot.score.toFixed(3) : null,
+    proofHash,
   });
 
   return { snapshot, path };

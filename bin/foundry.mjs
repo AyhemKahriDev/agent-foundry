@@ -8,7 +8,8 @@
  *   foundry render <dir> [--out]  compile every target
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
+import { createPrivateKey } from 'node:crypto';
 import { loadAgent, discoverAgents, SpecError, TARGETS } from '../src/spec/load.js';
 import { lintSpec } from '../src/spec/lint.js';
 import { renderSpec, writeArtifacts, TARGET_LIST } from '../src/render/index.js';
@@ -17,6 +18,13 @@ import { runAndSave, createRunStore, createProvider, createStubProvider, evalCon
 import { diffSpec, summariseChanges, preview } from '../src/spec/diff.js';
 import { createPromotionStore, promote, PromoteError } from '../src/spec/promote.js';
 import { importSource } from '../src/import/index.js';
+import {
+  buildProof,
+  sealProof,
+  serialiseProof,
+  parseProof,
+  verifyProof,
+} from '../src/proof/index.js';
 import {
   compareRuns,
   toJunit,
@@ -33,7 +41,7 @@ import {
   verifyBundle,
 } from '../src/bundle/index.js';
 
-const BOOLEAN_FLAGS = new Set(['help', 'version', 'strict', 'json', 'force', 'quiet', 'dry-run', 'stub', 'no-save']);
+const BOOLEAN_FLAGS = new Set(['help', 'version', 'strict', 'json', 'force', 'quiet', 'dry-run', 'stub', 'no-save', 'no-sign', 'no-proof', 'require-signature']);
 const MULTI_FLAGS = new Set(['target']);
 
 const useColor =
@@ -99,6 +107,8 @@ function help() {
       line('foundry render <dir> --out <dir>', 'compile the spec into every enabled target'),
       line('foundry eval <dir>', "run the agent's probes and score fidelity"),
       line('foundry ci <dir> --baseline <run>', 'gate a change against a pinned run; exits 1 on regression'),
+      line('foundry prove <dir> [--out <file>]', 'run the probes and seal a verifiable proof'),
+      line('foundry verify <proof.json> [--spec <dir>]', 'check a proof offline, no network'),
       line('foundry diff <dir> [<other>]', 'compare against the last promotion, or two specs'),
       line('foundry promote <dir>', 'record a revision once its evals pass'),
       line('foundry bundle <dir> [--out <file>]', 'export an agent as one portable JSON file'),
@@ -122,7 +132,12 @@ function help() {
       line('--runs-dir <dir>', 'eval: where run history lives (default ./.foundry/runs)'),
       line('--store-dir <dir>', 'diff/promote: where promotions live (default ./.foundry)'),
       line('--message <text>', 'promote: note recorded in the changelog'),
-      line('--out <file>', 'bundle: where to write it (default ./<name>-<version>.bundle.json)'),
+      line('--out <file>', 'bundle/prove: where to write it'),
+      line('--no-sign', 'prove: write a hash-only proof (no signature)'),
+      line('--key <file>', 'prove: ed25519 private key (PKCS#8 PEM) for a stable signer'),
+      line('--proof <file>', 'promote: use a sealed proof as the evidence'),
+      line('--spec <dir>', 'verify: also recompute the spec and artifact hashes'),
+      line('--require-signature', 'verify: fail when the proof is unsigned'),
       line('--into <dir>', 'import/unbundle: where the spec is written (default ./agents, ./)'),
       line('--as <name>', 'unbundle: import under a different name'),
       line('--name <name>', 'import: override the detected agent name'),
@@ -549,6 +564,112 @@ function formatScore(value) {
   return typeof value === 'number' ? value.toFixed(2) : '—';
 }
 
+async function runProve(path, flags) {
+  const spec = loadAgent(path);
+  const probes = spec.evals.probes ?? [];
+  const runs = Number(flags.runs ?? spec.evals.runs ?? 3);
+  const config = evalConfigFromEnv();
+  const provider = flags.stub ? createStubProvider(stubScript(flags, probes)) : config ? createProvider(config) : null;
+  if (!provider) {
+    fail(
+      'no model configured for prove.\n' +
+        '  set FOUNDRY_BASE_URL (and FOUNDRY_API_KEY, FOUNDRY_MODEL) to an OpenAI-compatible endpoint,\n' +
+        '  or pass --stub to seal a plumbing proof (clearly marked, not evidence).',
+    );
+  }
+
+  const store = createRunStore({ root: resolve(flags['runs-dir'] ?? join(process.cwd(), '.foundry', 'runs')) });
+  const model = flags.stub ? 'stub' : (config?.model ?? spec.behavior.runtime?.model?.model ?? null);
+  const judgeModel = flags.stub ? 'stub' : (config?.judgeModel ?? model);
+
+  const { run } = await runAndSave(spec, { store, provider, model, judgeModel, runs });
+
+  let privateKey = null;
+  if (typeof flags.key === 'string') {
+    const keyPath = resolve(flags.key);
+    if (!existsSync(keyPath)) fail(`no key at ${keyPath}`);
+    try {
+      privateKey = createPrivateKey(readFileSync(keyPath, 'utf8'));
+    } catch (error) {
+      fail(`unreadable key: ${error.message}`);
+    }
+  }
+
+  const proof = sealProof(buildProof({ spec, run }), {
+    sign: !flags['no-sign'],
+    privateKey,
+  });
+
+  const out = resolve(
+    typeof flags.out === 'string'
+      ? flags.out
+      : join(process.cwd(), '.foundry', 'proofs', spec.manifest.name, `${spec.hash.slice(0, 12)}.json`),
+  );
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, serialiseProof(proof), 'utf8');
+
+  if (flags.json) {
+    process.stdout.write(`${serialiseProof(proof)}`);
+    return;
+  }
+
+  const signer = proof.signature ? (privateKey ? 'ed25519' : 'ed25519 self-signed') : 'unsigned';
+  process.stdout.write(
+    `${green('proved')} ${agentSummary(spec)} · ${proof.run.verdict} ` +
+      `${formatScore(proof.run.scores?.overall)} · ${signer}\n` +
+      `  ${dim(relative(process.cwd(), out))}\n`,
+  );
+  if (run.mode === 'stub') {
+    process.stdout.write(`  ${yellow('!')} stub run: this proof shows plumbing, not behaviour\n`);
+  }
+  process.stdout.write(
+    `next: foundry verify ${relative(process.cwd(), out)} --spec ${relative(process.cwd(), resolve(path)) || '.'}\n`,
+  );
+}
+
+function runVerify(file, flags) {
+  const proofPath = resolve(file);
+  if (!existsSync(proofPath)) fail(`no proof at ${proofPath}`);
+
+  let proof;
+  try {
+    proof = parseProof(readFileSync(proofPath, 'utf8'));
+  } catch (error) {
+    fail(error.message);
+  }
+
+  let spec = null;
+  if (typeof flags.spec === 'string') {
+    spec = loadAgent(flags.spec);
+  }
+
+  const result = verifyProof(proof, {
+    spec,
+    requireSignature: Boolean(flags['require-signature']),
+  });
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify({ ok: result.ok, signed: result.signed, checks: result.checks }, null, 2)}\n`);
+  } else {
+    process.stdout.write(
+      `${bold(`${proof.agent?.name ?? 'agent'} ${proof.agent?.version ?? ''}`.trim())} ` +
+        `${dim(`proof ${String(proof.proofHash ?? '').slice(0, 12)} · spec ${String(proof.specHash ?? '').slice(0, 12)}`)} ` +
+        `${result.signed ? green('signed') : yellow('unsigned')}\n`,
+    );
+    for (const check of result.checks) {
+      process.stdout.write(
+        `  ${check.ok ? green('✔') : red('✘')} ${check.name.padEnd(18)} ${dim(check.detail ?? '')}\n`,
+      );
+    }
+    process.stdout.write(
+      `verdict: ${result.ok ? green('verified') : red('failed')}` +
+        `${spec ? '' : dim(' · pass --spec <dir> to recompute the spec and artifacts')}\n`,
+    );
+  }
+
+  if (!result.ok) process.exitCode = 1;
+}
+
 function printRun(spec, run, drift) {
   process.stdout.write(
     `${agentSummary(spec)}  ${dim(`${run.results.length} probes × ${run.runs} run(s) · ${run.mode}`)}\n`,
@@ -705,11 +826,23 @@ async function runPromote(path, flags) {
   const runStore = createRunStore({ root: join(store.root, 'runs') });
   const latest = runStore.latest(spec.manifest.name);
 
+  let proof = null;
+  if (typeof flags.proof === 'string') {
+    const proofPath = resolve(flags.proof);
+    if (!existsSync(proofPath)) fail(`no proof at ${proofPath}`);
+    try {
+      proof = parseProof(readFileSync(proofPath, 'utf8'));
+    } catch (error) {
+      fail(error.message);
+    }
+  }
+
   try {
     const { snapshot, path: savedPath } = promote(spec, {
       store,
       lint,
       run: latest,
+      proof,
       message: typeof flags.message === 'string' ? flags.message : '',
       force: Boolean(flags.force),
     });
@@ -720,10 +853,11 @@ async function runPromote(path, flags) {
     }
     process.stdout.write(
       `${green('promoted')} ${agentSummary(spec)} · ${snapshot.score !== null ? `score ${snapshot.score.toFixed(3)}` : 'no score'}` +
+        `${snapshot.proof ? dim(` · proof ${snapshot.proof.proofHash.slice(0, 12)}${snapshot.proof.signed ? ' (signed)' : ' (unsigned)'}`) : ''}` +
         `${snapshot.forced ? red(' · forced') : ''}\n` +
         `  ${dim(relative(process.cwd(), savedPath))}\n`,
     );
-    if (snapshot.run?.mode === 'stub') {
+    if (snapshot.run?.mode === 'stub' && !snapshot.proof) {
       process.stdout.write(
         `  ${yellow('!')} the justifying run used the stub provider; this promotion is not evidence\n`,
       );
@@ -732,6 +866,9 @@ async function runPromote(path, flags) {
     if (error instanceof PromoteError) {
       process.stderr.write(`${red('blocked')} ${error.message}\n`);
       if (error.message.includes('lint')) process.stderr.write(`  fix: foundry lint ${path}\n`);
+      else if (error.message.includes('stub provider'))
+        process.stderr.write(`  fix: foundry prove ${path} without --stub, against a real endpoint\n`);
+      else if (proof) process.stderr.write(`  fix: foundry prove ${path} --out <file>\n`);
       else process.stderr.write(`  fix: foundry eval ${path} (needs a passing run for this exact spec)\n`);
       process.exit(1);
     }
@@ -741,7 +878,28 @@ async function runPromote(path, flags) {
 
 function runBundle(path, flags) {
   const spec = loadAgent(path);
-  const bundle = exportBundle(spec);
+
+  let proof = null;
+  if (typeof flags.proof === 'string') {
+    const proofPath = resolve(flags.proof);
+    if (!existsSync(proofPath)) fail(`no proof at ${proofPath}`);
+    try {
+      proof = parseProof(readFileSync(proofPath, 'utf8'));
+    } catch (error) {
+      fail(error.message);
+    }
+    const result = verifyProof(proof, { spec });
+    if (!result.ok) {
+      fail(
+        `the proof does not verify against this spec: ${result.checks
+          .filter((check) => !check.ok)
+          .map((check) => check.name)
+          .join(', ')}`,
+      );
+    }
+  }
+
+  const bundle = exportBundle(spec, { proof });
   const text = serializeBundle(bundle);
   if (flags.json) {
     process.stdout.write(text);
@@ -749,11 +907,21 @@ function runBundle(path, flags) {
   }
   const out = resolve(typeof flags.out === 'string' ? flags.out : bundleFileName(spec));
   writeFileSync(out, text, 'utf8');
+  if (proof) process.stdout.write(`  ${dim(`proof ${proof.proofHash.slice(0, 12)}`)}\n`);
   process.stdout.write(
     `${green('bundled')} ${agentSummary(spec)} → ${relative(process.cwd(), out)} ` +
       `${dim(`(${Object.keys(bundle.files).length} files, ${text.length} bytes)`)}
 `,
   );
+}
+
+/** Save an imported proof beside the run history, not inside the spec folder. */
+function saveProof(proof) {
+  const dir = join(process.cwd(), '.foundry', 'proofs', proof.agent?.name ?? 'agent');
+  mkdirSync(dir, { recursive: true });
+  const path = join(dir, `${proof.proofHash.slice(0, 12)}.json`);
+  writeFileSync(path, serialiseProof(proof), 'utf8');
+  return path;
 }
 
 function runUnbundle(file, flags) {
@@ -764,9 +932,11 @@ function runUnbundle(file, flags) {
 
   try {
     if (flags['dry-run']) {
-      const { spec, hash } = verifyBundle(text);
+      const { spec, hash, proof } = verifyBundle(text);
       process.stdout.write(
-        `${green('valid')} ${agentSummary(spec)} · hash ${hash.slice(0, 16)} · nothing written (dry run)\n`,
+        `${green('valid')} ${agentSummary(spec)} · hash ${hash.slice(0, 16)}` +
+          `${proof ? ` · proof ${proof.proofHash.slice(0, 12)}${proof.signed ? ' (signed)' : ''}` : ''}` +
+          ` · nothing written (dry run)\n`,
       );
       return;
     }
@@ -785,6 +955,13 @@ function runUnbundle(file, flags) {
       `${green('imported')} ${bold(result.name)} → ${relative(process.cwd(), result.path)}` +
         `${result.renamed ? yellow(' (renamed)') : ''} · ${dim(result.hash.slice(0, 16))}\n`,
     );
+    if (result.proofDropped) {
+      process.stdout.write(`  ${yellow('!')} renamed on import: the proof described the old name and was not kept\n`);
+    }
+    if (result.proofBody && !flags['no-proof']) {
+      const saved = saveProof(result.proofBody);
+      process.stdout.write(`  ${dim(`proof ${result.proofBody.proofHash.slice(0, 12)} → ${relative(process.cwd(), saved)}`)}\n`);
+    }
   } catch (error) {
     if (error instanceof BundleError) {
       process.stderr.write(`${red('rejected')} ${error.message}\n`);
@@ -841,6 +1018,14 @@ async function main() {
       case 'ci':
         if (!positional[0]) fail('ci needs a path');
         await runCi(positional[0], flags);
+        break;
+      case 'prove':
+        if (!positional[0]) fail('prove needs a path');
+        await runProve(positional[0], flags);
+        break;
+      case 'verify':
+        if (!positional[0]) fail('verify needs a proof file');
+        runVerify(positional[0], flags);
         break;
       case 'diff':
         if (!positional[0]) fail('diff needs a path');
