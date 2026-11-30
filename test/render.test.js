@@ -112,7 +112,7 @@ test('the .af carries the same system prompt as every other target', () => {
     ['persona', 'about_user'],
   );
   assert.deepEqual(doc.agents[0].block_ids, ['block-persona', 'block-human']);
-  assert.equal(doc.agents[0].llm_config.model, 'deepseek-v4.1-flash');
+  assert.equal(doc.agents[0].llm_config.model, 'glm-5.3');
   assert.equal(doc.agents[0].llm_config.context_window, 128000);
   assert.deepEqual(doc.agents[0].metadata.x_foundry.tools_required, spec.behavior.tools.allow);
   assert.equal(doc.agents[0].metadata.specHash, spec.hash);

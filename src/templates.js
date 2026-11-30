@@ -84,7 +84,7 @@ runtime:
   timeContext: true
   model:
     provider: opencode-go
-    model: deepseek-v4.1-flash
+    model: glm-5.3
     contextWindow: 128000
 
 tools:
