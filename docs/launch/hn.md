@@ -13,7 +13,8 @@ whose headline number is invented is the one mistake this product cannot survive
    - `{{SCORE}}` — the baseline overall score,
    - `{{HASH}}` — the first 12 characters of the proof hash.
 4. Fresh clone → `node --test` → `npx agent-foundry --help` (after publishing).
-5. Commit the demo proof so the post's claim is reproducible in the repo.
+5. Copy `.foundry/demo/agents/mira` and `.foundry/demo/mira.proof.json` into `examples/demo/`
+   and commit them, so the post's claim is reproducible in the repo.
 
 ## Title
 
@@ -81,7 +82,7 @@ It recomputes the spec hash, every artifact hash, the probe set and the judge pr
 checks the signature. Exit 0 means the file is internally consistent and describes those exact
 bytes; it does not mean the agent is good, and the badge says "verified", never "trusted".
 
-The demo proof from the video is committed at `.foundry/demo/mira.proof.json` — try to break it.
+The demo agent and its proof from the video are committed at `examples/demo/` — try to break them.
 
 ## Pinned issue
 
@@ -91,11 +92,11 @@ Title: **Verify the demo proof yourself (no model, no network)**
 git clone https://github.com/{{OWNER}}/agent-foundry
 cd agent-foundry
 node --test                                    # 220 tests, no dependencies
-node bin/foundry.mjs verify .foundry/demo/mira.proof.json --spec agents/mira
+node bin/foundry.mjs verify examples/demo/mira.proof.json --spec examples/demo/mira
 ```
 
 Paste the output. A pass looks like ten ✔ lines ending in `verdict: verified`. Then edit one word
-in `agents/mira/SOUL.md` and run it again: `spec hash` and every `artifacts` line must go ✘.
+in `examples/demo/mira/SOUL.md` and run it again: `spec hash` and every `artifacts` line must go ✘.
 
 ## Do not say
 

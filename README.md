@@ -33,7 +33,8 @@ the plumbing path, labels the stub run as plumbing, and exits 2 — it never pre
 judge is evidence. The demo agent is `examples/mira.card.json`, an original card, not a
 third-party import.
 
-The launch plan and the Show HN copy live in [docs/LAUNCH.md](docs/LAUNCH.md) and
+The demo writes its agent and proof under `.foundry/demo/`, so it never pollutes the repo or the
+test suite. The launch plan and the Show HN copy live in [docs/LAUNCH.md](docs/LAUNCH.md) and
 [docs/launch/hn.md](docs/launch/hn.md).
 
 ## Accounts and workspaces

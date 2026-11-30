@@ -7,14 +7,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-AGENT="agents/mira"
 OUT=".foundry/demo"
+AGENT="$OUT/agents/mira"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
 echo "== import an agent that already exists =="
-node bin/foundry.mjs import examples/mira.card.json --into agents --force
+node bin/foundry.mjs import examples/mira.card.json --into "$OUT/agents" --force
 
 if [[ -z "${FOUNDRY_BASE_URL:-}" ]]; then
   echo

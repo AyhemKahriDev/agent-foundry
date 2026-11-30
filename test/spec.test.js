@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { rmSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import {
   loadAgent,
@@ -182,9 +182,17 @@ test('every conscience profile keeps the same floor', () => {
 });
 
 test('discovers agents in a parent folder', () => {
-  const found = discoverAgents(dirname(EXAMPLE));
-  assert.equal(found.length, 1);
-  assert.match(found[0], /agents\/scout$/);
+  const root = tempDir('foundry-discover-');
+  try {
+    cpSync(EXAMPLE, join(root, 'scout'), { recursive: true });
+    cpSync(EXAMPLE, join(root, 'second'), { recursive: true });
+    const found = discoverAgents(root);
+    assert.equal(found.length, 2);
+    assert.ok(found.some((path) => path.endsWith('/scout')));
+    assert.ok(found.some((path) => path.endsWith('/second')));
+  } finally {
+    cleanup(root);
+  }
 });
 
 test('unloadable agent directories report a clear error', () => {
