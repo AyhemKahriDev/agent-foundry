@@ -75,7 +75,7 @@ export async function runEvals(spec, options = {}) {
 
   if (!provider) throw new Error('runEvals needs a provider (or dryRun: true)');
 
-  const system = composeSystemPrompt(spec);
+  const system = options.system ?? composeSystemPrompt(spec);
   const results = [];
 
   for (const probe of probes) {

@@ -109,9 +109,13 @@ test('the .af carries the same system prompt as every other target', () => {
   assert.equal(doc.agents[0].system, composeSystemPrompt(spec));
   assert.deepEqual(
     doc.blocks.map((block) => block.label),
-    ['persona', 'about_user'],
+    ['persona', 'about_user', 'memory_policy'],
   );
-  assert.deepEqual(doc.agents[0].block_ids, ['block-persona', 'block-human']);
+  assert.deepEqual(doc.agents[0].block_ids, ['block-persona', 'block-human', 'block-memory-policy']);
+  const policy = doc.blocks.find((block) => block.label === 'memory_policy');
+  assert.equal(policy.read_only, true);
+  assert.match(policy.value, /Recall: hybrid, top 8|Recall: hybrid, top 10/);
+  assert.match(policy.value, /Consolidate: session-end/);
   assert.equal(doc.agents[0].llm_config.model, 'deepseek-v4.1-flash');
   assert.equal(doc.agents[0].llm_config.context_window, 128000);
   assert.deepEqual(doc.agents[0].metadata.x_foundry.tools_required, spec.behavior.tools.allow);

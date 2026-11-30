@@ -21,6 +21,8 @@ import { diffSpec, summariseChanges, preview } from '../src/spec/diff.js';
 import { createPromotionStore, promote, PromoteError } from '../src/spec/promote.js';
 import { importSource } from '../src/import/index.js';
 import { attribute, applyPlan, ATTRIBUTION_FORMAT } from '../src/ablate/index.js';
+import { matrix } from '../src/matrix/index.js';
+import { conformMemory } from '../src/memory/conform.js';
 import {
   buildProof,
   sealProof,
@@ -114,6 +116,8 @@ function help() {
       line('foundry verify <proof.json> [--spec <dir>]', 'check a proof offline, no network'),
       line('foundry ablate <dir>', 'measure which soul units are load-bearing'),
       line('foundry ablate <dir> --apply <plan>', 'write a pruned copy from an attribution plan'),
+      line('foundry matrix <dir>', "run the same probes against every target's effective prompt"),
+      line('foundry conform <dir>', "check BRAIN.yaml's memory policy against the reference store"),
       line('foundry diff <dir> [<other>]', 'compare against the last promotion, or two specs'),
       line('foundry promote <dir>', 'record a revision once its evals pass'),
       line('foundry bundle <dir> [--out <file>]', 'export an agent as one portable JSON file'),
@@ -148,6 +152,7 @@ function help() {
       line('--floor <n>', 'ablate: noise floor for a unit to count as inert (default 0.1)'),
       line('--seed <n>', 'ablate: bootstrap seed (default 24301)'),
       line('--budget <n>', 'ablate: maximum model calls for the plan (default 400)'),
+      line('--targets <list>', 'matrix: comma-separated targets (default: the spec targets)'),
       line('--apply <plan>', 'ablate: write a pruned copy from an attribution plan'),
       line('--into <dir>', 'import/unbundle: where the spec is written (default ./agents, ./)'),
       line('--as <name>', 'unbundle: import under a different name'),
@@ -867,6 +872,108 @@ function runAblateApply(path, flags) {
   process.stdout.write(`next: foundry eval ${relative(process.cwd(), target)} --dry-run\n`);
 }
 
+async function runMatrix(path, flags) {
+  const spec = loadAgent(path);
+  const config = evalConfigFromEnv();
+  const provider = flags.stub ? createStubProvider(stubScript(flags, spec.evals.probes ?? [])) : config ? createProvider(config) : null;
+  if (!provider) {
+    fail(
+      'no model configured for matrix.\n' +
+        '  set FOUNDRY_BASE_URL (and FOUNDRY_API_KEY, FOUNDRY_MODEL) to an OpenAI-compatible endpoint,\n' +
+        '  or pass --stub for a plumbing check.',
+    );
+  }
+
+  const runs = Number(flags.runs ?? spec.evals.runs ?? 3);
+  const targets =
+    typeof flags.targets === 'string'
+      ? flags.targets.split(',').map((target) => target.trim()).filter(Boolean)
+      : spec.targets;
+  const floor = flags.floor === undefined ? 0.1 : Number(flags.floor);
+  const budget = flags.budget === undefined ? 400 : Number(flags.budget);
+  const calls = targets.length * (spec.evals.probes?.length ?? 0) * runs * 2;
+  if (calls > budget) {
+    fail(`this matrix would make about ${calls} model calls; the budget is ${budget}. Narrow --targets or raise --budget.`);
+  }
+  for (const target of targets) {
+    if (!TARGET_LIST.includes(target)) fail(`unknown target "${target}"; expected ${TARGET_LIST.join(', ')}`);
+  }
+
+  const model = flags.stub ? 'stub' : (config?.model ?? spec.behavior.runtime?.model?.model ?? null);
+  const judgeModel = flags.stub ? 'stub' : (config?.judgeModel ?? model);
+  const out = resolve(
+    typeof flags.out === 'string'
+      ? flags.out
+      : join(process.cwd(), '.foundry', 'matrix', spec.manifest.name, `${spec.hash.slice(0, 12)}.json`),
+  );
+
+  if (!flags.json) {
+    process.stdout.write(
+      `${agentSummary(spec)}  ${dim(`${targets.length} targets × ${spec.evals.probes?.length ?? 0} probes × ${runs} run(s)`)}\n`,
+    );
+  }
+
+  const report = await matrix(spec, { provider, runs, targets, floor, model, judgeModel });
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    return;
+  }
+
+  for (const row of report.targets) {
+    const divergence = row.target === report.reference ? 'reference' : signed(row.overallDelta ?? 0);
+    process.stdout.write(
+      `  ${row.target.padEnd(20)} ${formatScore(row.scores?.overall).padStart(5)}  ` +
+        `${divergence.padStart(10)}  ${row.divergences.length ? red(`${row.divergences.length} divergence(s)`) : green('consistent')}\n`,
+    );
+    for (const drop of row.divergences) {
+      process.stdout.write(`      ${drop.id.padEnd(18)} ${drop.reference.toFixed(2)} → ${drop.target.toFixed(2)}  ${signed(drop.delta)}\n`);
+    }
+    if (row.structuralGaps.length) {
+      process.stdout.write(`      ${dim(`not expressed: ${row.structuralGaps.join('; ')}`)}\n`);
+    }
+  }
+  process.stdout.write(`\n  ${dim(relative(process.cwd(), out))}\n`);
+  if (report.diverged.length) {
+    process.stdout.write(
+      `  ${yellow('!')} ${report.diverged.length} target(s) diverge from ${report.reference}; the same spec is not the same agent everywhere\n`,
+    );
+    process.exitCode = 1;
+  }
+}
+
+function runConform(path, flags) {
+  const spec = loadAgent(path);
+  const report = conformMemory(spec);
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  } else {
+    process.stdout.write(
+      `${agentSummary(spec)}  ${dim(`memory provider ${report.provider}`)}\n`,
+    );
+    for (const scenario of report.scenarios) {
+      const mark =
+        scenario.status === 'pass'
+          ? green('✔')
+          : scenario.status === 'skip'
+            ? dim('–')
+            : scenario.status === 'skipped'
+              ? dim('–')
+              : red('✘');
+      process.stdout.write(`  ${mark} ${scenario.id.padEnd(16)} ${dim(scenario.detail ?? '')}\n`);
+    }
+    process.stdout.write(
+      `verdict: ${report.ok ? green('conformant') : red(`not conformant (${report.failures.join(', ')})`)}\n`,
+    );
+    process.stdout.write(`  ${dim(report.note)}\n`);
+  }
+
+  if (!report.ok) process.exitCode = 1;
+}
+
 function printRun(spec, run, drift) {
   process.stdout.write(
     `${agentSummary(spec)}  ${dim(`${run.results.length} probes × ${run.runs} run(s) · ${run.mode}`)}\n`,
@@ -1227,6 +1334,14 @@ async function main() {
       case 'ablate':
         if (!positional[0]) fail('ablate needs a path');
         await runAblate(positional[0], flags);
+        break;
+      case 'matrix':
+        if (!positional[0]) fail('matrix needs a path');
+        await runMatrix(positional[0], flags);
+        break;
+      case 'conform':
+        if (!positional[0]) fail('conform needs a path');
+        runConform(positional[0], flags);
         break;
       case 'diff':
         if (!positional[0]) fail('diff needs a path');

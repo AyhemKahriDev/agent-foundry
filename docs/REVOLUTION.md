@@ -384,10 +384,13 @@ attribution without proof is a cool demo. Together they are the product.
 **Delivered so far.** R0 at `9b65f68` (renderers tracked, judge/harness provenance, content-addressed
 runs), R1 at `b92a414` (five importers, `foundry ci` with JUnit/SARIF, composite action, publishable
 package), R2 (sealed proofs: spec + artifact + probe + judge hashes, Ed25519 signature, offline
-`verify`, proof-gated promotion, bundles that carry their evidence), and R3 (attribution:
+`verify`, proof-gated promotion, bundles that carry their evidence), R3 (attribution:
 section/sentence/line ablation, cluster bootstrap intervals, token accounting, budget gate, pruned
-copy that never touches the source). Proven from a fresh `git clone`: 201 tests, 198 pass, 0 fail,
-plus render → import → eval → ci → prove → verify → ablate in the clone.
+copy that never touches the source), and R4 (equivalence: the effective prompt per target measured
+probe by probe, structural gaps named; memory conformance: six scenarios against a reference store
+that implements BRAIN.yaml, and a read-only `memory_policy` block compiled into the `.af`). Proven
+from a fresh `git clone`: 213 tests, 210 pass, 0 fail, plus render → import → eval → ci → prove →
+verify → ablate → matrix/conform in the clone.
 
 ---
 

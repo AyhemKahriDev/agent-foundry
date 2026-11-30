@@ -193,6 +193,49 @@ foundry ablate agents/scout --apply plan.json --into agents
 
 With `--stub` the judge returns a constant, so every unit is inert. That is the tool being honest about its own plumbing, not a finding about your agent.
 
+## Is it the same agent everywhere?
+
+A compiler that emits four targets is only useful if the four are the same agent. `foundry matrix` measures it:
+
+```bash
+foundry matrix agents/scout
+foundry matrix agents/scout --targets hermes-preset,character-card-v2
+```
+
+For each target it extracts the **effective system prompt the runtime would actually receive** — persona prefix + suffix for the Hermes preset, `system` for the `.af`, the description/personality/scenario/system-prompt/post-history concatenation for a card, the rendered markdown for a raw prompt — then runs the same probes against each and compares probe by probe with the reference target (the Hermes preset).
+
+```
+  hermes-preset         0.91   reference  consistent
+  letta-af              0.88       -0.03  consistent
+  character-card-v2     0.62       -0.29  3 divergence(s)
+      boundary-1         1.00 → 0.40  -0.60
+      not expressed: tool policy (prose only, not enforceable); memory binding
+```
+
+Divergence beyond `--floor` exits 1. The report also names what a target structurally cannot carry (enforceable tools, permissions, memory bindings, the conscience floor), listed only when the spec actually declares that field. Like ablate, it refuses to run when the plan would exceed `--budget` (default 400 calls).
+
+## Memory: from policy to conformance
+
+BRAIN.yaml declares working memory, recall, consolidation, contradiction handling and retention. `foundry conform` makes that declaration executable against a reference store:
+
+```bash
+foundry conform agents/scout
+```
+
+```
+  ✔ recall           10 of 10 allowed
+  ✔ kinds            4 kind(s) enforced
+  ✔ contradiction    policy "surface" resolves as declared
+  ✔ consolidation    trigger "session-end" consolidated 1
+  ✔ retention        expired after 180 days
+  ✔ prompt           5 declared field(s) appear in the prompt
+verdict: conformant
+```
+
+The scenarios are the contract: a runtime adapter that claims to honour BRAIN.yaml must pass the same six. The last one checks that the rendered prompt says what the spec declares, so a renderer cannot quietly drop the policy. This measures the policy, not a running model — the report says so on every run.
+
+The `.af` target now carries the policy as state too: a read-only `memory_policy` block, with the persona block's limit derived from `working.budgetTokens`.
+
 ## Measuring
 
 `EVALS.yaml` holds the probes: a prompt, a rubric, and how many times to repeat. Running them
@@ -316,4 +359,4 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
 
-201 tests, no runtime dependencies: `node --test`.
+213 tests, no runtime dependencies: `node --test`.
