@@ -381,6 +381,11 @@ phase ends with a command that prints a number.
 Sequencing rule: R2 is not allowed to slip behind R3. Proof without attribution is a credential;
 attribution without proof is a cool demo. Together they are the product.
 
+**Delivered so far.** R0 at `9b65f68` (renderers tracked, judge/harness provenance, content-addressed
+runs) and R1 at `b92a414` (five importers, `foundry ci` with JUnit/SARIF, composite action,
+publishable package). Both proven from a fresh `git clone`: 174 tests, 171 pass, 0 fail, plus
+render → import → eval → ci in the clone.
+
 ---
 
 ## 8. Launch plan
