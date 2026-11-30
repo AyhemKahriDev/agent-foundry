@@ -21,7 +21,7 @@
       ],
       "include_base_tools": true,
       "llm_config": {
-        "model": "glm-5.3",
+        "model": "deepseek-v4.1-flash",
         "display_name": null,
         "model_endpoint_type": "opencode-go",
         "provider_name": "opencode-go",
@@ -36,7 +36,7 @@
         "target": "letta-af",
         "agent": "scout",
         "agentVersion": "0.1.0",
-        "specHash": "c08fd918becf84dd5c66bea3bae52fc8d2ba2a3ed884f656f756d5fcd787d11d",
+        "specHash": "ffbff74a0c475597f7a75cb1d53713db1b5d1756bec5018d1c325b6bff830c54",
         "license": "Apache-2.0",
         "x_foundry": {
           "tools_required": [
@@ -112,7 +112,7 @@
     "target": "letta-af",
     "agent": "scout",
     "agentVersion": "0.1.0",
-    "specHash": "c08fd918becf84dd5c66bea3bae52fc8d2ba2a3ed884f656f756d5fcd787d11d",
+    "specHash": "ffbff74a0c475597f7a75cb1d53713db1b5d1756bec5018d1c325b6bff830c54",
     "license": "Apache-2.0",
     "format": "agent-file"
   }

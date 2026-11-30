@@ -3,7 +3,7 @@ runtime:
   timeContext: true
   model:
     provider: opencode-go
-    model: glm-5.3
+    model: deepseek-v4.1-flash
     contextWindow: 128000
     temperature: 0.3
 
