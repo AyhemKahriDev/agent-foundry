@@ -161,6 +161,38 @@ foundry unbundle scout.bundle.json --into agents     # proof is verified, then s
 Renaming on import invalidates the proof (the name is part of the spec), so `--as` drops it and
 says so.
 
+## What is actually load-bearing
+
+The score tells you whether the agent changed. It does not tell you which words did it. Ablation does:
+
+```bash
+foundry ablate agents/scout                       # section level, 3 runs each
+foundry ablate agents/scout --unit sentence --section voice
+foundry ablate agents/scout --section boundaries --runs 5
+```
+
+Every removable unit is deleted on its own, the probe suite is re-run against the ablated prompt, and each unit is compared with the baseline probe by probe. A cluster bootstrap over probes gives a 95% interval, so the verdict is about signal, not a lucky sample:
+
+| Verdict | Meaning |
+|---|---|
+| **load-bearing** | removing it drops a probe beyond the noise floor, with an interval that excludes zero |
+| **inert** | the whole interval sits inside the noise band — the words cost tokens and change nothing measured |
+| **helpful-to-remove** | removal improves the score beyond the noise floor |
+| **inconclusive** | the interval straddles the floor; run more probes or more runs |
+
+Token counts are estimates (characters ÷ 4), always labelled as such. The plan is refused before any call if it would exceed `--budget` (default 400 model calls), so a sentence-level sweep cannot quietly become a bill. `--seed` makes the bootstrap reproducible.
+
+The plan is data, not an edit:
+
+```bash
+foundry ablate agents/scout --out plan.json
+foundry ablate agents/scout --apply plan.json --into agents
+```
+
+`--apply` writes `<name>-pruned` beside the original, refuses if the plan was made for a different spec hash, and keeps Identity and Voice even when they look inert — the format requires them, and an invalid spec is not a smaller agent. The source folder is never touched.
+
+With `--stub` the judge returns a constant, so every unit is inert. That is the tool being honest about its own plumbing, not a finding about your agent.
+
 ## Measuring
 
 `EVALS.yaml` holds the probes: a prompt, a rubric, and how many times to repeat. Running them
@@ -284,4 +316,4 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
 
-191 tests, no runtime dependencies: `node --test`.
+201 tests, no runtime dependencies: `node --test`.

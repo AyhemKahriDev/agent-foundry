@@ -1,5 +1,6 @@
 import { parseSoul, canonicalToolName } from '../spec/load.js';
 import { parseYaml, stringifyYaml } from '../util/yaml.js';
+import { soulMarkdown } from '../spec/soul.js';
 
 /**
  * Importers: read an agent that already exists somewhere else and write a spec
@@ -264,29 +265,6 @@ function parseSoulTitle(text) {
   const match = /^#\s+(.+)$/m.exec(String(text));
   if (!match) return null;
   return match[1].replace(/^soul\s*:\s*/i, '').trim();
-}
-
-function soulMarkdown(parts) {
-  const blocks = [];
-  if (parts.identity) blocks.push(['Identity', parts.identity]);
-  if (parts.voice) blocks.push(['Voice', parts.voice]);
-  if (parts.boundaries) blocks.push(['Boundaries', parts.boundaries]);
-  if (parts.backstory) blocks.push(['Backstory', parts.backstory]);
-  for (const [heading, body] of Object.entries(parts.extra ?? {})) {
-    if (body && String(body).trim()) blocks.push([heading, String(body).trim()]);
-  }
-
-  let out = `# Soul: ${parts.title}\n`;
-  for (const [heading, body] of blocks) out += `\n## ${heading}\n\n${String(body).trim()}\n`;
-
-  const openers = parts.openers ?? {};
-  if (openers.firstMessage || openers.scenario || openers.exampleDialogue) {
-    out += '\n## Openers\n';
-    if (openers.firstMessage) out += `\n### First message\n\n${String(openers.firstMessage).trim()}\n`;
-    if (openers.scenario) out += `\n### Scenario\n\n${String(openers.scenario).trim()}\n`;
-    if (openers.exampleDialogue) out += `\n### Example dialogue\n\n${String(openers.exampleDialogue).trim()}\n`;
-  }
-  return out;
 }
 
 function starterProbes({ title, tools }) {

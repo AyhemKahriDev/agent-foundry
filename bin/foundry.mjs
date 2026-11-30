@@ -12,12 +12,15 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { createPrivateKey } from 'node:crypto';
 import { loadAgent, discoverAgents, SpecError, TARGETS } from '../src/spec/load.js';
 import { lintSpec } from '../src/spec/lint.js';
+import { readSpecFiles } from '../src/spec/files.js';
+import { soulMarkdown } from '../src/spec/soul.js';
 import { renderSpec, writeArtifacts, TARGET_LIST } from '../src/render/index.js';
 import { blankAgent } from '../src/templates.js';
 import { runAndSave, createRunStore, createProvider, createStubProvider, evalConfigFromEnv } from '../src/eval/index.js';
 import { diffSpec, summariseChanges, preview } from '../src/spec/diff.js';
 import { createPromotionStore, promote, PromoteError } from '../src/spec/promote.js';
 import { importSource } from '../src/import/index.js';
+import { attribute, applyPlan, ATTRIBUTION_FORMAT } from '../src/ablate/index.js';
 import {
   buildProof,
   sealProof,
@@ -42,7 +45,7 @@ import {
 } from '../src/bundle/index.js';
 
 const BOOLEAN_FLAGS = new Set(['help', 'version', 'strict', 'json', 'force', 'quiet', 'dry-run', 'stub', 'no-save', 'no-sign', 'no-proof', 'require-signature']);
-const MULTI_FLAGS = new Set(['target']);
+const MULTI_FLAGS = new Set(['target', 'section']);
 
 const useColor =
   !process.env.NO_COLOR && process.env.TERM !== 'dumb' && (process.stdout.isTTY ?? false);
@@ -109,6 +112,8 @@ function help() {
       line('foundry ci <dir> --baseline <run>', 'gate a change against a pinned run; exits 1 on regression'),
       line('foundry prove <dir> [--out <file>]', 'run the probes and seal a verifiable proof'),
       line('foundry verify <proof.json> [--spec <dir>]', 'check a proof offline, no network'),
+      line('foundry ablate <dir>', 'measure which soul units are load-bearing'),
+      line('foundry ablate <dir> --apply <plan>', 'write a pruned copy from an attribution plan'),
       line('foundry diff <dir> [<other>]', 'compare against the last promotion, or two specs'),
       line('foundry promote <dir>', 'record a revision once its evals pass'),
       line('foundry bundle <dir> [--out <file>]', 'export an agent as one portable JSON file'),
@@ -138,6 +143,12 @@ function help() {
       line('--proof <file>', 'promote: use a sealed proof as the evidence'),
       line('--spec <dir>', 'verify: also recompute the spec and artifact hashes'),
       line('--require-signature', 'verify: fail when the proof is unsigned'),
+      line('--unit <kind>', 'ablate: section | sentence | line (default section)'),
+      line('--section <name>', 'ablate: limit to a soul section; repeatable or comma-separated'),
+      line('--floor <n>', 'ablate: noise floor for a unit to count as inert (default 0.1)'),
+      line('--seed <n>', 'ablate: bootstrap seed (default 24301)'),
+      line('--budget <n>', 'ablate: maximum model calls for the plan (default 400)'),
+      line('--apply <plan>', 'ablate: write a pruned copy from an attribution plan'),
       line('--into <dir>', 'import/unbundle: where the spec is written (default ./agents, ./)'),
       line('--as <name>', 'unbundle: import under a different name'),
       line('--name <name>', 'import: override the detected agent name'),
@@ -670,6 +681,192 @@ function runVerify(file, flags) {
   if (!result.ok) process.exitCode = 1;
 }
 
+async function runAblate(path, flags) {
+  if (typeof flags.apply === 'string') return runAblateApply(path, flags);
+
+  const spec = loadAgent(path);
+  const probes = spec.evals.probes ?? [];
+  const config = evalConfigFromEnv();
+  const provider = flags.stub ? createStubProvider(stubScript(flags, probes)) : config ? createProvider(config) : null;
+  if (!provider) {
+    fail(
+      'no model configured for ablate.\n' +
+        '  set FOUNDRY_BASE_URL (and FOUNDRY_API_KEY, FOUNDRY_MODEL) to an OpenAI-compatible endpoint,\n' +
+        '  or pass --stub for a plumbing check (a constant judge cannot tell units apart).',
+    );
+  }
+
+  const runs = Number(flags.runs ?? spec.evals.runs ?? 3);
+  const unit = typeof flags.unit === 'string' ? flags.unit : 'section';
+  const sections = flags.section
+    ? (Array.isArray(flags.section) ? flags.section : [flags.section])
+        .flatMap((value) => String(value).split(','))
+        .map((value) => value.trim())
+        .filter(Boolean)
+    : null;
+  const floor = flags.floor === undefined ? 0.1 : Number(flags.floor);
+  const seed = flags.seed === undefined ? 0x5eed : Number(flags.seed);
+  const budget = flags.budget === undefined ? 400 : Number(flags.budget);
+  if (!Number.isFinite(floor) || floor < 0 || floor > 1) fail('--floor must be between 0 and 1');
+  if (!Number.isFinite(seed)) fail('--seed must be a number');
+  if (!Number.isFinite(budget) || budget < 1) fail('--budget must be a positive number');
+
+  const out = resolve(
+    typeof flags.out === 'string'
+      ? flags.out
+      : join(process.cwd(), '.foundry', 'attributions', spec.manifest.name, `${spec.hash.slice(0, 12)}-${unit}.json`),
+  );
+
+  const model = flags.stub ? 'stub' : (config?.model ?? spec.behavior.runtime?.model?.model ?? null);
+  const judgeModel = flags.stub ? 'stub' : (config?.judgeModel ?? model);
+
+  if (!flags.json) {
+    process.stdout.write(
+      `${agentSummary(spec)}  ${dim(`${probes.length} probes × ${runs} run(s) · ${unit}-level · seed ${seed}`)}\n`,
+    );
+  }
+
+  let attribution;
+  try {
+    attribution = await attribute(spec, {
+      provider,
+      runs,
+      unit,
+      sections,
+      floor,
+      seed,
+      budget,
+      model,
+      judgeModel,
+      onProgress: (event) => {
+        if (flags.json || event.phase !== 'unit-done') return;
+        printAttributionRow(attributionRow(event));
+      },
+    });
+  } catch (error) {
+    if (error.code === 'BUDGET') fail(error.message);
+    throw error;
+  }
+
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${JSON.stringify(attribution, null, 2)}\n`, 'utf8');
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(attribution, null, 2)}\n`);
+    return;
+  }
+
+  const { summary } = attribution;
+  const removable = summary.inert.length + summary.helpfulToRemove.length;
+  process.stdout.write(
+    `\n${bold(`${summary.units} units`)} · ${summary.tokensTotal} tokens (estimate) · ` +
+      `${green(`${summary.tokensInert} inert`)} · ${red(`${summary.tokensLoadBearing} load-bearing`)}\n`,
+  );
+  if (removable) {
+    process.stdout.write(
+      `  ${green(`${removable} unit(s)`)} can be removed without measured effect: ` +
+        `~${summary.tokensInert} tokens (${pct(summary.tokensInert, summary.tokensTotal)} of the measured text)\n`,
+    );
+  }
+  process.stdout.write(`  ${dim(relative(process.cwd(), out))}\n`);
+  process.stdout.write(`next: foundry ablate ${path} --apply ${relative(process.cwd(), out)}\n`);
+}
+
+function attributionRow(event) {
+  return {
+    id: event.unit.id,
+    heading: event.unit.heading,
+    kind: event.unit.kind,
+    tokens: event.unit.tokens,
+    delta: event.result?.delta ?? null,
+    ci: event.result?.ci ?? null,
+    verdict: event.verdict,
+  };
+}
+
+function printAttributionRow(row) {
+  const label = `${row.heading} (${row.kind})`;
+  const delta = row.delta === null ? '  — ' : signed(row.delta).padStart(6);
+  const ci =
+    row.ci && row.ci.low !== null
+      ? `[${row.ci.low.toFixed(2)}, ${row.ci.high.toFixed(2)}]`
+      : '—';
+  const verdict =
+    row.verdict === 'load-bearing'
+      ? red('LOAD-BEARING')
+      : row.verdict === 'inert'
+        ? green('inert')
+        : row.verdict === 'helpful-to-remove'
+          ? green('helpful-to-remove')
+          : yellow(row.verdict ?? '?');
+  process.stdout.write(
+    `  ${label.padEnd(28).slice(0, 28)} ${String(row.tokens).padStart(5)} tok  ${delta}  ${ci.padEnd(16)} ${verdict}\n`,
+  );
+}
+
+function pct(part, total) {
+  if (!total) return '0%';
+  return `${Math.round((part / total) * 100)}%`;
+}
+
+function runAblateApply(path, flags) {
+  const spec = loadAgent(path);
+  const planPath = resolve(flags.apply);
+  if (!existsSync(planPath)) fail(`no plan at ${planPath}`);
+
+  let plan;
+  try {
+    plan = JSON.parse(readFileSync(planPath, 'utf8'));
+  } catch (error) {
+    fail(`plan is not valid JSON: ${error.message}`);
+  }
+  if (plan.format !== ATTRIBUTION_FORMAT) fail('that file is not an attribution plan');
+
+  let result;
+  try {
+    result = applyPlan(spec, plan);
+  } catch (error) {
+    fail(error.message);
+  }
+
+  const into = resolve(typeof flags.into === 'string' ? flags.into : dirname(resolve(path)));
+  const prunedName = `${spec.manifest.name}-pruned`.slice(0, 49);
+  const target = join(into, prunedName);
+  if (existsSync(target) && readdirSync(target).length > 0 && !flags.force) {
+    fail(`refusing to write into non-empty ${relative(process.cwd(), target)} (use --force)`);
+  }
+
+  const files = readSpecFiles(spec.root);
+  files['SOUL.md'] = soulMarkdown({ ...result.soul, title: result.soul.title ?? spec.manifest.title });
+  files['agent.yaml'] = String(files['agent.yaml'] ?? '').replace(/^name:.*$/m, `name: ${prunedName}`);
+
+  mkdirSync(target, { recursive: true });
+  for (const [file, text] of Object.entries(files)) {
+    if (file === 'README.md') continue;
+    writeFileSync(join(target, file), text, 'utf8');
+  }
+
+  const pruned = loadAgent(target);
+  const lint = lintSpec(pruned);
+  process.stdout.write(
+    `${green('pruned')} ${bold(prunedName)} → ${relative(process.cwd(), target)} · ` +
+      `${result.removed.length} unit(s) removed · ~${result.tokens} tokens (estimate)\n`,
+  );
+  for (const unit of result.removed) {
+    process.stdout.write(`  ${dim(`- ${unit.heading}: ${unit.id} (${unit.tokens} tok)`)}\n`);
+  }
+  for (const unit of result.skipped ?? []) {
+    process.stdout.write(
+      `  ${yellow('!')} kept ${unit.heading}: required by the format, so inert text there was not removed\n`,
+    );
+  }
+  process.stdout.write(
+    `  ${lint.errors.length} error(s) · ${lint.warnings.length} warning(s) · hash ${pruned.hash.slice(0, 12)}\n`,
+  );
+  if (lint.errors.length) process.exitCode = 1;
+  process.stdout.write(`next: foundry eval ${relative(process.cwd(), target)} --dry-run\n`);
+}
+
 function printRun(spec, run, drift) {
   process.stdout.write(
     `${agentSummary(spec)}  ${dim(`${run.results.length} probes × ${run.runs} run(s) · ${run.mode}`)}\n`,
@@ -1026,6 +1223,10 @@ async function main() {
       case 'verify':
         if (!positional[0]) fail('verify needs a proof file');
         runVerify(positional[0], flags);
+        break;
+      case 'ablate':
+        if (!positional[0]) fail('ablate needs a path');
+        await runAblate(positional[0], flags);
         break;
       case 'diff':
         if (!positional[0]) fail('diff needs a path');

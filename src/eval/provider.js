@@ -74,14 +74,14 @@ export function createOpenAiProvider({ baseUrl, apiKey, model, timeoutMs = 90_00
 export function createStubProvider(script = {}) {
   const cursor = new Map();
 
-  const pick = (key, attempt) => {
+  const pick = (key, attempt, context) => {
     const entry = script[key] ?? script['*'];
     if (entry === undefined) {
       return key.startsWith('judge:')
         ? JSON.stringify({ score: 0.8, reason: 'stub judge' })
         : 'stub answer';
     }
-    if (typeof entry === 'function') return String(entry(attempt));
+    if (typeof entry === 'function') return String(entry(attempt, context));
     if (Array.isArray(entry)) {
       const index = Math.min(attempt, entry.length - 1);
       return String(entry[index]);
@@ -92,11 +92,12 @@ export function createStubProvider(script = {}) {
   return {
     id: 'stub',
     endpoint: 'stub://',
-    async chat({ kind = 'agent', probeId }) {
+    async chat({ kind = 'agent', probeId, system = '', prompt = '' }) {
       const key = `${kind}:${probeId}`;
       const attempt = cursor.get(key) ?? 0;
       cursor.set(key, attempt + 1);
-      return { text: pick(key, attempt), model: 'stub', usage: null };
+      const context = { kind, probeId, system, prompt, attempt };
+      return { text: pick(key, attempt, context), model: 'stub', usage: null };
     },
   };
 }
