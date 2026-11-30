@@ -76,8 +76,13 @@ agents/scout/
 | `letta-af` | `.af` JSON | Letta / MemGPT stateful agents |
 | `character-card-v2` | card JSON | SillyTavern and compatible frontends |
 | `system-prompt` | text + JSON sidecar | anything that takes a system message |
+| `agents-md` | `<name>.AGENTS.md` | coding agents that read AGENTS.md |
+| `skill` | `<name>.SKILL.md` | skill-folder runtimes |
 
-Full field reference: [docs/SPEC.md](docs/SPEC.md).
+`agents-md` and `skill` are opt-in: list them in `targets` or pass `--target`. The default set
+stays the four executable targets, so enabling a new output is a deliberate change.
+
+Full field reference: [docs/SPEC.md](docs/SPEC.md). Launch plan: [docs/LAUNCH.md](docs/LAUNCH.md).
 
 ## Importing an agent that already exists
 
@@ -160,6 +165,22 @@ foundry unbundle scout.bundle.json --into agents     # proof is verified, then s
 
 Renaming on import invalidates the proof (the name is part of the spec), so `--as` drops it and
 says so.
+
+A badge is built from a verified proof and nothing else:
+
+```bash
+foundry badge .foundry/proofs/scout/<hash>.json --out badge.svg
+foundry badge proof.json --json          # shields.io endpoint document
+```
+
+| State | Badge | Exit |
+|---|---|---|
+| proof verifies and passed | `foundry · verified 0.91`, green | 0 |
+| any check fails | `foundry · unverified`, red | 1 |
+| the run used the stub provider | `foundry · stub`, grey | 1 |
+| the run failed its thresholds | `foundry · failed 0.42`, red | 1 |
+
+The command always runs the verifier first; there is no path to a green badge that skips it.
 
 ## What is actually load-bearing
 
@@ -359,4 +380,4 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
 
-213 tests, no runtime dependencies: `node --test`.
+220 tests, no runtime dependencies: `node --test`.

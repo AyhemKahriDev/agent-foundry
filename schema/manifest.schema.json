@@ -24,7 +24,7 @@
     "targets": {
       "type": "array",
       "minItems": 1,
-      "items": { "enum": ["hermes-preset", "letta-af", "character-card-v2", "system-prompt"] }
+      "items": { "enum": ["hermes-preset", "letta-af", "character-card-v2", "system-prompt", "agents-md", "skill"] }
     },
     "preset": {
       "type": "object",

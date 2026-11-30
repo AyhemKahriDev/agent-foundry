@@ -4,12 +4,16 @@ import { renderHermesPreset } from './hermes-preset.js';
 import { renderLettaAf } from './letta-af.js';
 import { renderCharacterCard } from './character-card.js';
 import { renderSystemPrompt } from './system-prompt.js';
+import { renderAgentsMd } from './agents-md.js';
+import { renderSkill } from './skill.js';
 
 export const RENDERERS = {
   'hermes-preset': renderHermesPreset,
   'letta-af': renderLettaAf,
   'character-card-v2': renderCharacterCard,
   'system-prompt': renderSystemPrompt,
+  'agents-md': renderAgentsMd,
+  skill: renderSkill,
 };
 
 export const TARGET_LIST = Object.keys(RENDERERS);

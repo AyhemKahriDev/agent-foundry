@@ -23,6 +23,7 @@ import { importSource } from '../src/import/index.js';
 import { attribute, applyPlan, ATTRIBUTION_FORMAT } from '../src/ablate/index.js';
 import { matrix } from '../src/matrix/index.js';
 import { conformMemory } from '../src/memory/conform.js';
+import { badgeFor, badgeSvg } from '../src/badge/index.js';
 import {
   buildProof,
   sealProof,
@@ -118,6 +119,7 @@ function help() {
       line('foundry ablate <dir> --apply <plan>', 'write a pruned copy from an attribution plan'),
       line('foundry matrix <dir>', "run the same probes against every target's effective prompt"),
       line('foundry conform <dir>', "check BRAIN.yaml's memory policy against the reference store"),
+      line('foundry badge <proof.json>', 'emit a badge that is only green when the proof verifies'),
       line('foundry diff <dir> [<other>]', 'compare against the last promotion, or two specs'),
       line('foundry promote <dir>', 'record a revision once its evals pass'),
       line('foundry bundle <dir> [--out <file>]', 'export an agent as one portable JSON file'),
@@ -153,6 +155,7 @@ function help() {
       line('--seed <n>', 'ablate: bootstrap seed (default 24301)'),
       line('--budget <n>', 'ablate: maximum model calls for the plan (default 400)'),
       line('--targets <list>', 'matrix: comma-separated targets (default: the spec targets)'),
+      line('--label <text>', 'badge: left-hand label (default foundry)'),
       line('--apply <plan>', 'ablate: write a pruned copy from an attribution plan'),
       line('--into <dir>', 'import/unbundle: where the spec is written (default ./agents, ./)'),
       line('--as <name>', 'unbundle: import under a different name'),
@@ -974,6 +977,43 @@ function runConform(path, flags) {
   if (!report.ok) process.exitCode = 1;
 }
 
+function runBadge(file, flags) {
+  const proofPath = resolve(file);
+  if (!existsSync(proofPath)) fail(`no proof at ${proofPath}`);
+
+  let proof;
+  try {
+    proof = parseProof(readFileSync(proofPath, 'utf8'));
+  } catch (error) {
+    fail(error.message);
+  }
+
+  const badge = badgeFor(proof, {
+    label: typeof flags.label === 'string' ? flags.label : 'foundry',
+    requireSignature: Boolean(flags['require-signature']),
+  });
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(badge.json, null, 2)}\n`);
+  } else {
+    const out = resolve(
+      typeof flags.out === 'string'
+        ? flags.out
+        : join(process.cwd(), '.foundry', 'badges', `${proof.agent?.name ?? 'agent'}.svg`),
+    );
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, badgeSvg(badge.json), 'utf8');
+    process.stdout.write(
+      `${badge.ok ? green('badge') : yellow('badge')} ${bold(badge.message)}${dim(` · ${relative(process.cwd(), out)}`)}\n`,
+    );
+    for (const check of badge.check.checks.filter((entry) => !entry.ok)) {
+      process.stdout.write(`  ${red('✘')} ${check.name} ${dim(check.detail ?? '')}\n`);
+    }
+  }
+
+  if (!badge.ok) process.exitCode = 1;
+}
+
 function printRun(spec, run, drift) {
   process.stdout.write(
     `${agentSummary(spec)}  ${dim(`${run.results.length} probes × ${run.runs} run(s) · ${run.mode}`)}\n`,
@@ -1342,6 +1382,10 @@ async function main() {
       case 'conform':
         if (!positional[0]) fail('conform needs a path');
         runConform(positional[0], flags);
+        break;
+      case 'badge':
+        if (!positional[0]) fail('badge needs a proof file');
+        runBadge(positional[0], flags);
         break;
       case 'diff':
         if (!positional[0]) fail('diff needs a path');

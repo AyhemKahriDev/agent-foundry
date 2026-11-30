@@ -181,9 +181,14 @@ if any byte of meaning changes and is copied into every target.
 | Target | Files | Notes |
 |---|---|---|
 | `hermes-preset` | `<name>.cordis.patch.yml` | Inserts one `hermess/hermes-agent-preset` row; persona takes `prefix` + `suffix` |
-| `letta-af` | `<name>.af` | Agent File JSON; tools are declared capabilities in `metadata.x_foundry` |
+| `letta-af` | `<name>.af` | Agent File JSON; tools are declared capabilities in `metadata.x_foundry`; `BRAIN.yaml` becomes a read-only `memory_policy` block |
 | `character-card-v2` | `<name>.card.json` | `chara_card_v2`; conscience becomes `post_history_instructions` |
 | `system-prompt` | `<name>.system.md`, `<name>.system.json` | Plain text plus a sidecar with sections and provenance |
+| `agents-md` | `<name>.AGENTS.md` | Plain Markdown for coding agents; opt-in |
+| `skill` | `<name>.SKILL.md` | YAML frontmatter (`name`, `description`) plus instructions; opt-in |
+
+The default compile set is the four executable targets. `agents-md` and `skill` must be listed in
+`targets` (or passed with `--target`) so that adding an output is a deliberate change.
 
 ## Lint codes
 

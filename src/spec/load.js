@@ -12,7 +12,14 @@ export class SpecError extends Error {
   }
 }
 
-export const TARGETS = ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt'];
+export const TARGETS = [
+  'hermes-preset',
+  'letta-af',
+  'character-card-v2',
+  'system-prompt',
+  'agents-md',
+  'skill',
+];
 
 export const TOOL_CATALOG = {
   fs: { aliases: ['fs', 'files'], writes: true },
@@ -42,7 +49,8 @@ export function canonicalToolName(name) {
 }
 
 export const DEFAULT_PRESET_ORDER = 50;
-export const DEFAULT_TARGETS = [...TARGETS];
+/** The default compile set. `agents-md` and `skill` are opt-in targets. */
+export const DEFAULT_TARGETS = ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt'];
 
 const DEFAULTS = {
   brain: {

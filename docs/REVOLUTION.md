@@ -388,9 +388,11 @@ package), R2 (sealed proofs: spec + artifact + probe + judge hashes, Ed25519 sig
 section/sentence/line ablation, cluster bootstrap intervals, token accounting, budget gate, pruned
 copy that never touches the source), and R4 (equivalence: the effective prompt per target measured
 probe by probe, structural gaps named; memory conformance: six scenarios against a reference store
-that implements BRAIN.yaml, and a read-only `memory_policy` block compiled into the `.af`). Proven
-from a fresh `git clone`: 213 tests, 210 pass, 0 fail, plus render → import → eval → ci → prove →
-verify → ablate → matrix/conform in the clone.
+that implements BRAIN.yaml, and a read-only `memory_policy` block compiled into the `.af`), and R5
+(rails: opt-in `agents-md` and `skill` targets, a badge that is green only when the verifier passes,
+and `docs/LAUNCH.md` with the demo, channels, KPIs and falsifiable bets). Proven from a fresh
+`git clone`: 220 tests, 217 pass, 0 fail, plus render → import → eval → ci → prove → verify →
+ablate → matrix/conform → badge in the clone.
 
 ---
 

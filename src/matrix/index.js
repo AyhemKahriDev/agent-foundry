@@ -64,6 +64,11 @@ export function structuralGaps(spec, target) {
     if (permissions.shell) gaps.push('permission policy');
     if (memory.longTerm?.provider && memory.longTerm.provider !== 'none') gaps.push('memory binding');
   }
+  if (target === 'agents-md' || target === 'skill') {
+    if (tools.length) gaps.push('tool policy (prose only, not enforceable)');
+    if (permissions.shell) gaps.push('permission policy');
+    if (memory.longTerm?.provider && memory.longTerm.provider !== 'none') gaps.push('memory binding');
+  }
   return gaps;
 }
 
@@ -84,6 +89,12 @@ export function effectivePrompts(spec, targets = spec.targets, { render = render
       text = String(doc.agents?.[0]?.system ?? '');
     } else if (result.target === 'character-card-v2') {
       text = cardPrompt(Object.values(result.files)[0]);
+    } else if (result.target === 'skill') {
+      const md = Object.entries(result.files).find(([name]) => name.endsWith('.md'))?.[1] ?? '';
+      text = String(md).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+    } else if (result.target === 'agents-md') {
+      const md = Object.entries(result.files).find(([name]) => name.endsWith('.md'))?.[1] ?? '';
+      text = String(md).replace(/^<!--[\s\S]*?-->\s*/, '');
     } else {
       const md = Object.entries(result.files).find(([name]) => name.endsWith('.md'))?.[1];
       text = String(md ?? Object.values(result.files)[0] ?? '');
