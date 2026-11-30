@@ -22,6 +22,20 @@ node server/index.mjs --allow-signup          # keep registration open
 
 The app opens on a list of the agents in `./agents`. Pick one, edit any of its spec files, save with `⌘S`, and compile with `⌘↵` to see what the change produces for every runtime at once.
 
+## See it work
+
+```bash
+scripts/demo.sh        # import → eval → ablate → prove → verify → badge
+```
+
+With `FOUNDRY_BASE_URL` set it records the real story against your endpoint. Without it, it runs
+the plumbing path, labels the stub run as plumbing, and exits 2 — it never pretends a synthetic
+judge is evidence. The demo agent is `examples/mira.card.json`, an original card, not a
+third-party import.
+
+The launch plan and the Show HN copy live in [docs/LAUNCH.md](docs/LAUNCH.md) and
+[docs/launch/hn.md](docs/launch/hn.md).
+
 ## Accounts and workspaces
 
 Every account owns a private workspace: agent folders, eval history and promotions all live
