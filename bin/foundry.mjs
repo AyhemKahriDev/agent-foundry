@@ -103,6 +103,7 @@ function help() {
       line('--runs <n>', 'eval: repeats per probe (default from EVALS.yaml)'),
       line('--dry-run', 'eval: validate the probes without calling a model'),
       line('--stub', 'eval: use the deterministic stub provider (offline)'),
+      line('--stub-score <0..1>', 'eval: score the stub judge returns (default 1)'),
       line('--no-save', 'eval: do not write the run to the history'),
       line('--runs-dir <dir>', 'eval: where run history lives (default ./.foundry/runs)'),
       line('--store-dir <dir>', 'diff/promote: where promotions live (default ./.foundry)'),
@@ -263,6 +264,20 @@ function runInit(dir, flags) {
   process.stdout.write(`next: foundry lint ${relative(process.cwd(), target) || '.'}\n`);
 }
 
+function stubScript(flags, probes) {
+  const raw = flags['stub-score'] === undefined ? 1 : Number(flags['stub-score']);
+  if (!Number.isFinite(raw) || raw < 0 || raw > 1) {
+    fail('--stub-score must be a number between 0 and 1');
+  }
+  const score = Math.round(raw * 1000) / 1000;
+  const script = {};
+  for (const probe of probes) {
+    script[`agent:${probe.id}`] = `stub answer for ${probe.id}`;
+    script[`judge:${probe.id}`] = JSON.stringify({ score, reason: 'stub judge' });
+  }
+  return script;
+}
+
 async function runEval(path, flags) {
   const roots = discoverAgents(path);
   const config = evalConfigFromEnv();
@@ -275,7 +290,7 @@ async function runEval(path, flags) {
     const probes = spec.evals.probes ?? [];
     const runs = Number(flags.runs ?? spec.evals.runs ?? 3);
 
-    const provider = flags.stub ? createStubProvider() : config ? createProvider(config) : null;
+    const provider = flags.stub ? createStubProvider(stubScript(flags, probes)) : config ? createProvider(config) : null;
     if (!provider && !flags['dry-run']) {
       fail(
         'no model configured for evals.\n' +
@@ -284,8 +299,8 @@ async function runEval(path, flags) {
       );
     }
 
-    const model = config?.model ?? spec.behavior.runtime?.model?.model ?? null;
-    const judgeModel = config?.judgeModel ?? model;
+    const model = flags.stub ? 'stub' : (config?.model ?? spec.behavior.runtime?.model?.model ?? null);
+    const judgeModel = flags.stub ? 'stub' : (config?.judgeModel ?? model);
 
     const { run, drift } = await runAndSave(spec, {
       store,
@@ -335,7 +350,12 @@ function printRun(spec, run, drift) {
   process.stdout.write(`  ${bold(`overall ${overall}`)}  ${kinds ? `${kinds}  ` : ''}${verdict}\n`);
 
   for (const note of run.notes ?? []) process.stdout.write(`  ${yellow('!')} ${note}\n`);
-  if (run.mode === 'live' && run.path) {
+  if (run.mode === 'stub') {
+    process.stdout.write(
+      `  ${yellow('!')} stub run: synthetic judge scores; a plumbing check, not evidence\n`,
+    );
+  }
+  if (run.path) {
     process.stdout.write(`  ${dim(`saved ${relative(process.cwd(), run.path)}`)}\n`);
   }
   if (drift) {
@@ -474,6 +494,11 @@ async function runPromote(path, flags) {
         `${snapshot.forced ? red(' · forced') : ''}\n` +
         `  ${dim(relative(process.cwd(), savedPath))}\n`,
     );
+    if (snapshot.run?.mode === 'stub') {
+      process.stdout.write(
+        `  ${yellow('!')} the justifying run used the stub provider; this promotion is not evidence\n`,
+      );
+    }
   } catch (error) {
     if (error instanceof PromoteError) {
       process.stderr.write(`${red('blocked')} ${error.message}\n`);

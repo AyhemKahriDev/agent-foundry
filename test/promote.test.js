@@ -151,7 +151,7 @@ test('the full loop: eval, promote, edit, diff', () => {
     assert.equal(diff.status, 0, diff.stderr);
     assert.match(diff.stdout, /soul\.voice/);
     assert.match(diff.stdout, /behavior\.tools\.allow/);
-    assert.match(diff.stdout, /eval at promotion: 0\.800/);
+    assert.match(diff.stdout, /eval at promotion: 1\.000/);
 
     const json = runCli(['diff', 'agents/demo', '--json'], root);
     const payload = JSON.parse(json.stdout);

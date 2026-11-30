@@ -122,6 +122,7 @@ export function promote(spec, options = {}) {
       ? {
           runId: run.runId ?? null,
           verdict: run.verdict,
+          mode: run.mode ?? null,
           overall: run.scores?.overall ?? null,
           createdAt: run.createdAt ?? null,
         }

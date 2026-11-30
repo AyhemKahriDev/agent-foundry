@@ -198,7 +198,7 @@ test('a live run needs a provider and says so', async () => {
   }
 });
 
-test('a live run scores, stores history and reports drift on the next run', async () => {
+test('a stub-provider run scores, stores history and reports drift on the next run', async () => {
   const { createStubProvider } = await import('../src/eval/provider.js');
   const app = await boot({ providerFactory: () => createStubProvider({}) });
   try {
@@ -209,7 +209,7 @@ test('a live run scores, stores history and reports drift on the next run', asyn
       body: JSON.stringify({ runs: 1 }),
     });
     assert.equal(first.status, 200);
-    assert.equal(first.body.run.mode, 'live');
+    assert.equal(first.body.run.mode, 'stub');
     assert.equal(typeof first.body.run.scores.overall, 'number');
     assert.equal(first.body.drift, null);
 

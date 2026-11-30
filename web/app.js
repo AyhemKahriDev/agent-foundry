@@ -359,9 +359,9 @@ function renderTopbar(agent) {
         <div class="title-line">
           <span class="title">${esc(agent.title ?? agent.name)}</span>
           <span class="chip">v${esc(agent.version ?? '0.0.0')}</span>
-          <span class="chip" title="${esc(agent.hash ?? '')}">${esc(hash)}</span>
+          <span class="chip" title="spec hash ${esc(agent.hash ?? '')}">${esc(hash)}</span>
         </div>
-        <div class="subtitle">${esc(agent.description || agent.name)}</div>
+        <div class="subtitle" title="${esc(agent.description || agent.name)}">${esc(agent.description || agent.name)}</div>
       </div>
       <div class="spacer"></div>
       ${chips.join('')}
@@ -418,7 +418,7 @@ function renderMessages(agent) {
     ...messages.warnings.map((entry) => ({ ...entry, severity: 'warn' })),
     ...messages.infos.map((entry) => ({ ...entry, severity: 'info' })),
   ];
-  if (!rows.length) return '<div class="messages"><div class="messages-empty">lint clean</div></div>';
+  if (!rows.length) return '';
   return `<div class="messages">
     ${rows
       .map(

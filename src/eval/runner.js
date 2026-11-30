@@ -1,5 +1,6 @@
 import { composeSystemPrompt } from '../render/shared.js';
-import { JUDGE_SYSTEM, buildJudgePrompt, parseJudge } from './judge.js';
+import { JUDGE_SYSTEM, JUDGE_PROMPT_HASH, JUDGE_VERSION, buildJudgePrompt, parseJudge } from './judge.js';
+import { harnessIdentity } from './harness.js';
 
 export const MIN_RUNS = 1;
 export const MAX_RUNS = 10;
@@ -25,6 +26,7 @@ export async function runEvals(spec, options = {}) {
   const probes = spec.evals?.probes ?? [];
   const runs = clampRuns(requestedRuns ?? spec.evals?.runs ?? 3);
   const startedAt = now();
+  const agentModel = model ?? behaviorModel(spec);
   const base = {
     agent: spec.manifest.name,
     title: spec.manifest.title ?? spec.manifest.name,
@@ -34,6 +36,18 @@ export async function runEvals(spec, options = {}) {
     model: model ?? null,
     judgeModel: judgeModel ?? null,
     createdAt: startedAt.toISOString(),
+    judge: {
+      version: JUDGE_VERSION,
+      promptHash: JUDGE_PROMPT_HASH,
+      model: judgeModel ?? agentModel ?? null,
+      temperature: 0,
+      sampling: `n=${runs}`,
+    },
+    agentParams: {
+      temperature: modelTemperature(spec),
+      maxTokens: 900,
+    },
+    harness: harnessIdentity(),
   };
 
   if (!probes.length) {
@@ -62,7 +76,6 @@ export async function runEvals(spec, options = {}) {
   if (!provider) throw new Error('runEvals needs a provider (or dryRun: true)');
 
   const system = composeSystemPrompt(spec);
-  const agentModel = model ?? behaviorModel(spec);
   const results = [];
 
   for (const probe of probes) {
@@ -122,7 +135,7 @@ export async function runEvals(spec, options = {}) {
 
   return {
     ...base,
-    mode: 'live',
+    mode: provider.id === 'stub' ? 'stub' : 'live',
     provider: provider.id,
     verdict: verdict.verdict,
     scores,

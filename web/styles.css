@@ -21,6 +21,19 @@
 
 * { box-sizing: border-box; }
 
+/* One scrollbar style everywhere: the OS default is a light rectangle in a black app. */
+* { scrollbar-width: thin; scrollbar-color: var(--lift) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--lift);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #23232c; background-clip: padding-box; border: 2px solid transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -129,7 +142,7 @@ a { color: var(--accent); }
 .topbar-title { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .title-line { display: flex; align-items: center; gap: 10px; }
 .title { font-size: 17px; font-weight: 640; letter-spacing: -0.01em; }
-.subtitle { font-size: 12px; color: var(--dim); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subtitle { font-size: 12px; color: var(--dim); font-family: var(--mono); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 
 .spacer { flex: 1; }
 

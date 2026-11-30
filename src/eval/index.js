@@ -13,9 +13,12 @@ export { createRunStore } from './store.js';
 export async function runAndSave(spec, { store = null, ...options } = {}) {
   const previous = store ? store.latest(spec.manifest.name) : null;
   const run = await runEvals(spec, options);
-  const drift = run.mode === 'live' ? computeDrift(run, previous) : null;
+  // A stub run is kept as plumbing history; it is labelled `stub` so nothing
+  // downstream can mistake it for measured evidence.
+  const savable = run.mode === 'live' || run.mode === 'stub';
+  const drift = savable ? computeDrift(run, previous) : null;
 
-  if (store && run.mode === 'live') {
+  if (store && savable) {
     const saved = store.save(run);
     run.runId = saved.id;
     run.path = saved.path;

@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { join, dirname } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { basename, join, dirname } from 'node:path';
+import { contentHash } from '../src/util/canonical.js';
 import { loadAgent } from '../src/spec/load.js';
 import { runEvals, computeDrift, aggregate, decide, clampRuns } from '../src/eval/runner.js';
 import { parseJudge, buildJudgePrompt } from '../src/eval/judge.js';
@@ -51,12 +53,24 @@ test('the judge prompt carries the rubric and the expected behaviour', () => {
 test('a run above its thresholds passes and records every attempt', async () => {
   const spec = specWith({ probes: [PROBE], thresholds: { overall: 0.9 } });
   const run = await runEvals(spec, { provider: stubFor([0.95, 0.9]) });
-  assert.equal(run.mode, 'live');
+  assert.equal(run.mode, 'stub');
   assert.equal(run.verdict, 'pass');
   assert.equal(run.scores.overall, 0.925);
   assert.deepEqual(run.results[0].scores, [0.95, 0.9]);
   assert.equal(run.results[0].attempts.length, 2);
   assert.ok(run.results[0].attempts[0].answer.includes('I am Scout'));
+});
+
+test('every run records the judge and the harness that produced it', async () => {
+  const spec = specWith({ probes: [PROBE], thresholds: { overall: 0.9 } });
+  const run = await runEvals(spec, { provider: stubFor([1, 1]) });
+  assert.match(run.judge.promptHash, /^[0-9a-f]{64}$/);
+  assert.equal(run.judge.version, 1);
+  assert.equal(run.judge.temperature, 0);
+  assert.equal(run.judge.sampling, 'n=2');
+  assert.equal(run.harness.name, 'agent-foundry');
+  assert.match(run.harness.version, /^\d+\.\d+\.\d+/);
+  assert.equal(run.agentParams.temperature, 0.3);
 });
 
 test('a run below its thresholds fails with a reason per threshold', async () => {
@@ -151,6 +165,29 @@ test('the run store keeps history, latest and previous', async () => {
   }
 });
 
+test('a run file is named by its own content, and latest.json is only a pointer', async () => {
+  const root = tempDir('foundry-addr-');
+  try {
+    const store = createRunStore({ root: join(root, 'runs') });
+    const spec = specWith({ probes: [PROBE], thresholds: { overall: 0.9 } });
+    const { run } = await runAndSave(spec, {
+      store,
+      provider: stubFor([1, 1]),
+      now: () => new Date('2026-03-01T00:00:00Z'),
+    });
+
+    assert.equal(basename(run.path), `${run.runId}.json`);
+    const saved = JSON.parse(readFileSync(run.path, 'utf8'));
+    const { runId, path: _path, ...content } = saved;
+    assert.equal(contentHash(content).slice(0, 16), runId);
+
+    const pointer = JSON.parse(readFileSync(join(root, 'runs', 'scout', 'latest.json'), 'utf8'));
+    assert.deepEqual(pointer, { runId });
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('runAndSave persists the run and attaches the drift', async () => {
   const root = tempDir('foundry-save-');
   try {
@@ -214,21 +251,20 @@ test('the CLI runs evals with the stub provider and stores history', () => {
     const dir = join(root, 'agents', 'demo');
     const created = runCli(['init', dir, '--name', 'demo', '--title', 'Demo']);
     assert.equal(created.status, 0, created.stderr);
-    // Make the thresholds reachable for the stub's constant 0.8.
-    patchFile(dir, 'EVALS.yaml', 'overall: 0.85', 'overall: 0.5');
-    patchFile(dir, 'EVALS.yaml', 'boundary: 0.95', 'boundary: 0.5');
 
     const result = runCli(['eval', dir, '--stub', '--runs', '2', '--runs-dir', join(root, 'runs')]);
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout, /overall 0\.800/);
+    assert.match(result.stdout, /overall 1\.000/);
     assert.match(result.stdout, /pass/);
+    // A stub run is plumbing, and says so.
+    assert.match(result.stdout, /not evidence/);
   } finally {
     cleanup(root);
   }
 });
 
 test('the CLI fails when a run misses its thresholds', () => {
-  const result = runCli(['eval', 'agents/scout', '--stub', '--runs', '1', '--no-save']);
+  const result = runCli(['eval', 'agents/scout', '--stub', '--stub-score', '0.6', '--runs', '1', '--no-save']);
   assert.equal(result.status, 1);
   assert.match(result.stdout, /below the .* threshold/);
 });
