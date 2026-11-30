@@ -200,4 +200,4 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
 
-156 tests, no runtime dependencies: `node --test`.
+158 tests, no runtime dependencies: `node --test`.
