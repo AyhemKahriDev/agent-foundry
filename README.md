@@ -1,5 +1,7 @@
 # Agent Foundry
 
+**Live:** https://ayhemkahridev.github.io/agent-foundry/ · **Release:** https://github.com/AyhemKahriDev/agent-foundry/releases/tag/v0.3.0
+
 Author, compile and prove an agent's **soul**, **brain** and **behavior** — from one versioned spec, in a standalone app you run yourself.
 
 No accounts, no cloud, no build step, no dependencies. Node 20+ and a browser.
