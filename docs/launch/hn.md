@@ -37,9 +37,10 @@ Agent Foundry treats an agent's identity as a versioned artefact with tests:
   Scenario were not. The report names the probe that broke instead of hiding it in an average:
   dropping Voice took `style-length` from 0.75 to 0.00 and `identity-2` from 1.00 to 0.25, and
   dropping Boundaries took `identity-2` and `rule-clarify` with it.
-- **Report the variance.** Two runs of the same command gave 39% and 8% inert overall. What
-  reproduced was the direction for Voice and Boundaries and the probes that collapsed; what moved
-  was Identity, sitting on the noise floor. A weighted mean over eleven probes hides a single
+- **Report the variance.** Two runs of the same command gave 39% and 8% inert overall (the 39% run
+  is preserved in commit `b32be20`, `examples/demo/attribution.json`; the committed transcript is
+  the 8% run). What reproduced was the direction for Voice and Boundaries and the probes that
+  collapsed; what moved was Identity, sitting on the noise floor. A weighted mean over eleven probes hides a single
   collapsed behaviour, so the verdict is per probe and the number is an interval.
 - **Prove.** `foundry prove` seals the spec hash, every rendered target's hash, the probe set, the
   judge identity, the harness version and the run summary under an Ed25519 signature.
