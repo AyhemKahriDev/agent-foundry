@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Every template is an agent that already exists publicly, imported unchanged and proved against a real endpoint. Licence and upstream commit are recorded per template in SOURCE.md; a source without a permissive licence does not ship.",
+  "templates": [
+    { "name": "gitagent-helper", "repo": "open-gitagent/opengap", "path": "examples/gitagent-helper/SOUL.md", "license": "MIT" },
+    { "name": "fact-checker", "repo": "open-gitagent/opengap", "path": "examples/full/agents/fact-checker/SOUL.md", "license": "MIT" },
+    { "name": "llm-wiki", "repo": "open-gitagent/opengap", "path": "examples/llm-wiki/SOUL.md", "license": "MIT" },
+    { "name": "lyzr-agent", "repo": "open-gitagent/opengap", "path": "examples/lyzr-agent/SOUL.md", "license": "MIT" },
+    { "name": "minimal-agent", "repo": "open-gitagent/opengap", "path": "examples/minimal/SOUL.md", "license": "MIT" },
+    { "name": "deep-researcher", "repo": "open-gitagent/opengap", "path": "examples/nvidia-deep-researcher/SOUL.md", "license": "MIT" },
+    { "name": "standard-agent", "repo": "open-gitagent/opengap", "path": "examples/standard/SOUL.md", "license": "MIT" },
+    { "name": "full-suite", "repo": "open-gitagent/opengap", "path": "examples/full/SOUL.md", "license": "MIT" },
+    { "name": "claw-enforcer", "repo": "open-gitagent/opengap", "path": "examples/jason-my-claw-is-the-law-deebee-4567b4/SOUL.md", "license": "MIT" },
+    { "name": "sage", "repo": "opencoven/familiar-contract", "path": "examples/sage/SOUL.md", "license": "MIT" },
+    { "name": "familiar-minimal", "repo": "opencoven/familiar-contract", "path": "examples/minimal/SOUL.md", "license": "MIT" },
+    { "name": "openclaw-soul", "repo": "openclaw/openclaw", "path": "docs/reference/templates/SOUL.md", "license": "MIT" },
+    { "name": "openclaw-agents", "repo": "openclaw/openclaw", "path": "docs/reference/templates/AGENTS.md", "license": "MIT" },
+    { "name": "coordinator", "repo": "openclaw/openclaw", "path": "docs/reference/templates/roles/coordinator/workspace/AGENTS.md", "license": "MIT" },
+    { "name": "researcher", "repo": "openclaw/openclaw", "path": "docs/reference/templates/roles/researcher/workspace/AGENTS.md", "license": "MIT" },
+    { "name": "reviewer", "repo": "openclaw/openclaw", "path": "docs/reference/templates/roles/reviewer/workspace/AGENTS.md", "license": "MIT" },
+    { "name": "writer", "repo": "openclaw/openclaw", "path": "docs/reference/templates/roles/writer/workspace/AGENTS.md", "license": "MIT" },
+    { "name": "letta-repo-agent", "repo": "letta-ai/letta", "path": "AGENTS.md", "license": "Apache-2.0" },
+    { "name": "research-analyst", "repo": "alexmerced-oss/open-agent-profile", "path": "examples/research-analyst.agent.md", "license": "Apache-2.0" },
+    { "name": "openclaw-docs-agent", "repo": "openclaw/openclaw", "path": "docs/AGENTS.md", "license": "MIT" }
+  ]
+}

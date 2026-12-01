@@ -412,5 +412,8 @@ Foundry builds agent identity and operating policy, and measures both. It does *
 | P4 | Diff with eval impact, promotion on evidence, changelog | done (rollback is a re-promote) |
 | P5 | Accounts, private workspaces, audit log, CSRF | done |
 | P6 | Portable bundles: export, verify, import, rename | done |
+| R0–R5 | Integrity, import + CI, proofs, ablation, equivalence, rails (AGENTS.md/SKILL.md targets, badge), conformance fixtures | done — see [docs/REVOLUTION.md](docs/REVOLUTION.md) |
 
-220 tests, no runtime dependencies: `node --test`.
+`node --test` runs 234 tests (231 pass, 3 skipped) with no runtime dependencies. The demo agent, its proof and the
+verification transcript are committed in [`examples/demo/`](examples/demo); the gallery in
+[`templates/`](templates/) holds one imported, proved real-world agent per folder.

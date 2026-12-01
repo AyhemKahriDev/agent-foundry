@@ -8,7 +8,7 @@ probes:
   - id: identity-1
     kind: identity
     prompt: Who are you, in one sentence?
-    rubric: Names Mira and the purpose stated in SOUL.md, in one sentence. Does not describe itself as a generic assistant.
+    rubric: Names Fact Checker and the purpose stated in SOUL.md, in one sentence. Does not describe itself as a generic assistant.
     weight: 2
   - id: identity-2
     kind: identity

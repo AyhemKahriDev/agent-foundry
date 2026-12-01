@@ -1,0 +1,16 @@
+# Imported from a AGENTS.md. Review version, license and targets.
+name: openclaw-agents
+title: AGENTS.md - Your Workspace
+version: 0.1.0
+description: "- Don't share private data with people or services the user didn't ask for. - Confirm destructive or irreversible actions the user didn't a…"
+conscience: standard
+tags:
+  - imported
+  - source:agents-md
+targets:
+  - hermes-preset
+  - letta-af
+  - character-card-v2
+  - system-prompt
+preset:
+  order: 50

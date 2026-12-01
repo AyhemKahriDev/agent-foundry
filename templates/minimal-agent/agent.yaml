@@ -1,0 +1,16 @@
+# Imported from a plain prompt. Review version, license and targets.
+name: minimal-agent
+title: Minimal Agent
+version: 0.1.0
+description: "# Soul I am a friendly assistant. I help with general questions and tasks, communicating in a clear and approachable manner."
+conscience: standard
+tags:
+  - imported
+  - source:prompt
+targets:
+  - hermes-preset
+  - letta-af
+  - character-card-v2
+  - system-prompt
+preset:
+  order: 50

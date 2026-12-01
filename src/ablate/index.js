@@ -17,6 +17,10 @@ export const ATTRIBUTION_FORMAT = 'foundry-attribution';
 export const ATTRIBUTION_VERSION = 1;
 export const UNIT_KINDS = ['section', 'sentence', 'line'];
 export const DEFAULT_FLOOR = 0.1;
+
+/** A probe that fell from at least this score by at least this much counts as collapsed. */
+export const COLLAPSE_BASELINE = 0.6;
+export const COLLAPSE_DROP = 0.5;
 export const DEFAULT_SAMPLES = 2000;
 
 const SECTION_KEYS = ['identity', 'voice', 'boundaries', 'backstory'];
@@ -197,6 +201,29 @@ export function classify(ci, floor = DEFAULT_FLOOR) {
   return 'inconclusive';
 }
 
+/**
+ * A weighted mean can hide a single behaviour that collapsed. If one probe fell from
+ * passing to failing when this unit was removed, the unit is load-bearing for that
+ * behaviour even when the average across probes looks flat — and the report has to say
+ * which probe, because that is the only part a reader can check.
+ */
+export function unitVerdict(perProbe, ci, floor = DEFAULT_FLOOR) {
+  const collapsed = perProbe.filter(
+    (probe) =>
+      typeof probe.delta === 'number' &&
+      typeof probe.baseline === 'number' &&
+      probe.baseline >= COLLAPSE_BASELINE &&
+      probe.delta <= -COLLAPSE_DROP,
+  );
+  const meanVerdict = classify(ci, floor);
+  const override = collapsed.length > 0 && (meanVerdict === 'inert' || meanVerdict === 'inconclusive');
+  return {
+    verdict: override ? 'load-bearing' : meanVerdict,
+    basis: override ? 'single-probe' : 'mean',
+    collapsed,
+  };
+}
+
 export function plannedCalls(spec, units, runs) {
   const probes = spec.evals?.probes?.length ?? 0;
   return (1 + units.length) * probes * runs * 2;
@@ -268,15 +295,24 @@ export async function attribute(spec, options = {}) {
     }
 
     const ci = bootstrapCI(perProbe, { samples, seed });
+    const decision = unitVerdict(perProbe, ci, floor);
+    const { verdict } = decision;
     results.push({
       ...unitEntry,
-      verdict: classify(ci, floor),
+      verdict,
+      verdictBasis: decision.basis,
       delta: ci.mean === null ? null : round(ci.mean),
       ci: {
         low: ci.low === null ? null : round(ci.low),
         high: ci.high === null ? null : round(ci.high),
         level: 0.95,
       },
+      collapsed: decision.collapsed.map((probe) => ({
+        id: probe.id,
+        baseline: probe.baseline,
+        ablated: probe.ablated,
+        delta: probe.delta,
+      })),
       probes: perProbe,
     });
     onProgress({ phase: 'unit-done', index: index + 1, total: units.length, unit: unitEntry, verdict: results.at(-1).verdict, result: results.at(-1) });

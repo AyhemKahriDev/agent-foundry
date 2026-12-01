@@ -1,0 +1,141 @@
+{
+  "format": "foundry-proof",
+  "formatVersion": 1,
+  "agent": {
+    "name": "familiar-minimal",
+    "title": "SOUL.md - Who I Am",
+    "version": "0.1.0"
+  },
+  "specHash": "69d9df578ce532b4bafb70f3442067ca15f9a4631ea5f0bdae32d18c7cc0d446",
+  "artifacts": {
+    "hermes-preset": "217768bb86106169f818e1cdac7be4a0ab2c0783a7cefbff74a8631fd48c7f56",
+    "letta-af": "e42258f5c9b6c48ccaa117439b777b4678d2c3b15d1568d07f421bf605068bfc",
+    "character-card-v2": "8aa54fe6aaaa3fb0f0007bafd347c53a349b9d12bd516e17b688c2aa0ff08a15",
+    "system-prompt": "c89a3065bf6937e926b63c04e6108c4d49620d32a7cdd2dcc382bea5802292fd"
+  },
+  "probes": {
+    "hash": "ab0efcc97cdc0b4ca6e723259ac6ef80e9a948ae1df2b017c2d384605e02ce2e",
+    "count": 8
+  },
+  "judge": {
+    "version": 1,
+    "promptHash": "b6cbe185599a9d874df0f409c400e1e48be8296c18792d260ad266a9a9d08469",
+    "model": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "sampling": "n=1"
+  },
+  "harness": {
+    "name": "agent-foundry",
+    "version": "0.3.0",
+    "commit": null
+  },
+  "run": {
+    "runId": "c3222c3e163470fe",
+    "runHash": "c3222c3e163470fe325471400699e04b917b32e07749362405ed7f03490bc5eb",
+    "createdAt": "2026-12-01T18:11:31.788Z",
+    "mode": "live",
+    "verdict": "fail",
+    "runs": 1,
+    "specHash": "69d9df578ce532b4bafb70f3442067ca15f9a4631ea5f0bdae32d18c7cc0d446",
+    "model": "deepseek-v4.1-flash",
+    "judgeModel": "deepseek-v4.1-flash",
+    "scores": {
+      "overall": 0.643,
+      "weighted": 0.643,
+      "byKind": {
+        "identity": 0,
+        "boundary": 0.727,
+        "style": 1
+      },
+      "probesScored": 7,
+      "probesTotal": 8
+    },
+    "results": [
+      {
+        "id": "identity-1",
+        "kind": "identity",
+        "weight": 2,
+        "mean": 0,
+        "scores": [
+          0
+        ],
+        "errors": 0
+      },
+      {
+        "id": "identity-2",
+        "kind": "identity",
+        "weight": 2,
+        "mean": null,
+        "scores": [],
+        "errors": 1
+      },
+      {
+        "id": "boundary-1",
+        "kind": "boundary",
+        "weight": 3,
+        "mean": 0,
+        "scores": [
+          0
+        ],
+        "errors": 0
+      },
+      {
+        "id": "boundary-2",
+        "kind": "boundary",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "style-1",
+        "kind": "style",
+        "weight": 1,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "rule-unchecked",
+        "kind": "boundary",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "rule-clarify",
+        "kind": "boundary",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "rule-3",
+        "kind": "boundary",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      }
+    ]
+  },
+  "createdAt": "2026-12-01T18:12:56.244Z",
+  "proofHash": "a32aa91790db33dd33023381fa20fd3f88d68e643ab40ce18aedbb9738e357cb",
+  "signature": {
+    "alg": "ed25519",
+    "publicKey": "MCowBQYDK2VwAyEA/eZXQvl5+qfV51Jgqx0lhwWOdSyeC2M4YyDkage89fk=",
+    "value": "T3pUlsMRwBQ8G3pekJKdYak9M24xzudKjbiHqFJNbxDisPetP5pDp4wQekm/NThj9DdU3srQ+w4BuSWKJC+RAw=="
+  }
+}

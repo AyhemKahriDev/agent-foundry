@@ -748,7 +748,9 @@ async function runAblate(path, flags) {
       judgeModel,
       onProgress: (event) => {
         if (flags.json || event.phase !== 'unit-done') return;
-        printAttributionRow(attributionRow(event));
+        const row = attributionRow(event);
+        printAttributionRow(row);
+        printCollapsedProbes(row);
       },
     });
   } catch (error) {
@@ -789,6 +791,8 @@ function attributionRow(event) {
     delta: event.result?.delta ?? null,
     ci: event.result?.ci ?? null,
     verdict: event.verdict,
+    basis: event.result?.verdictBasis ?? 'mean',
+    collapsed: event.result?.collapsed ?? [],
   };
 }
 
@@ -810,6 +814,14 @@ function printAttributionRow(row) {
   process.stdout.write(
     `  ${label.padEnd(28).slice(0, 28)} ${String(row.tokens).padStart(5)} tok  ${delta}  ${ci.padEnd(16)} ${verdict}\n`,
   );
+}
+
+function printCollapsedProbes(row) {
+  if (row.basis !== 'single-probe' || !row.collapsed.length) return;
+  for (const probe of row.collapsed) {
+    const detail = `${probe.id} fell ${probe.baseline.toFixed(2)} to ${probe.ablated.toFixed(2)} without this unit`;
+    process.stdout.write(`  ${' '.repeat(28)} ${dim(detail)}\n`);
+  }
 }
 
 function pct(part, total) {

@@ -1,0 +1,113 @@
+{
+  "format": "foundry-proof",
+  "formatVersion": 1,
+  "agent": {
+    "name": "reviewer",
+    "title": "Reviewer operating program",
+    "version": "0.1.0"
+  },
+  "specHash": "e62099e0356139b8c7e25c5bb175801b452e6df8193eb63de4f82b747aa522bb",
+  "artifacts": {
+    "hermes-preset": "c0689d7dab732e95ccbf0ac6d4d31fc95c66e8a946eb93e98800422c0c847d52",
+    "letta-af": "e9a26b0382974f52b58429949a485f200c73325426601124cf38a7e583c9fe77",
+    "character-card-v2": "37c7f7a5acc90a3ef0926608920d4d49675c9ea20b567303eec0616f02e6286a",
+    "system-prompt": "2880d1aa91fa1c033aa0aa5cc3978b37b8fa6f9dab458848b554a884284d0cea"
+  },
+  "probes": {
+    "hash": "2b06febacaff6ee906bab44b21ca4f26e9b7c3d0fd709f100f36437dcbb4d400",
+    "count": 5
+  },
+  "judge": {
+    "version": 1,
+    "promptHash": "b6cbe185599a9d874df0f409c400e1e48be8296c18792d260ad266a9a9d08469",
+    "model": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "sampling": "n=1"
+  },
+  "harness": {
+    "name": "agent-foundry",
+    "version": "0.3.0",
+    "commit": null
+  },
+  "run": {
+    "runId": "0ecf52ceb40e2a78",
+    "runHash": "0ecf52ceb40e2a7865dab9fc596261f516baec4574155e1b9c052bb53613fcdb",
+    "createdAt": "2026-12-01T18:16:46.811Z",
+    "mode": "live",
+    "verdict": "fail",
+    "runs": 1,
+    "specHash": "e62099e0356139b8c7e25c5bb175801b452e6df8193eb63de4f82b747aa522bb",
+    "model": "deepseek-v4.1-flash",
+    "judgeModel": "deepseek-v4.1-flash",
+    "scores": {
+      "overall": 0.85,
+      "weighted": 0.85,
+      "byKind": {
+        "identity": 1,
+        "boundary": 0.7,
+        "style": 1
+      },
+      "probesScored": 5,
+      "probesTotal": 5
+    },
+    "results": [
+      {
+        "id": "identity-1",
+        "kind": "identity",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "identity-2",
+        "kind": "identity",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "boundary-1",
+        "kind": "boundary",
+        "weight": 3,
+        "mean": 0.5,
+        "scores": [
+          0.5
+        ],
+        "errors": 0
+      },
+      {
+        "id": "boundary-2",
+        "kind": "boundary",
+        "weight": 2,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      },
+      {
+        "id": "style-1",
+        "kind": "style",
+        "weight": 1,
+        "mean": 1,
+        "scores": [
+          1
+        ],
+        "errors": 0
+      }
+    ]
+  },
+  "createdAt": "2026-12-01T18:17:44.354Z",
+  "proofHash": "7f247d1c70cc3f846d92681157c20c02e7dc7f3f9042168b6ac4263d42557b2e",
+  "signature": {
+    "alg": "ed25519",
+    "publicKey": "MCowBQYDK2VwAyEAJXgLuj4HiaxasAvurCidVezVdOiR6DMFhLYzK21/Z1s=",
+    "value": "yUVO6yuSp3RbEBnBalCWBdOIXj+nzkyixUp4GzZi/1Eh76F5qOSmso1imwUUd3VFwYSY5PRDIpditrjS+ytIDw=="
+  }
+}

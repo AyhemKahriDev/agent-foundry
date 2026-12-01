@@ -1,52 +1,78 @@
+# Demo transcript — 2026-12-01
+# endpoint: opencode-go (deepseek-v4.1-flash), live
+
+$ scripts/demo.sh
 == import an agent that already exists ==
-imported card → mira 0.1.0 (7e897b8ef64bc53cc4)  .foundry/demo/agents/mira
+imported card → mira 0.1.0 (91a3bfd89e07b97ebd)  .foundry/demo/agents/mira
   ! character cards carry no tool, permission or memory policy; imported with tools disabled and no writes
+  ! 4 probe(s) were generated from the source's own rules, so removing a rule is measurable
   ! the card targets character-card-v2 cleanly; the preset target will be thin
   0 error(s) · 1 warning(s) · 2 info(s)
   warn   HERMESS_NO_TOOLS  hermes-preset with no tools: the agent can talk but not act
 next: foundry eval .foundry/demo/agents/mira --dry-run
 
 == baseline ==
-mira 0.1.0 (7e897b8ef64bc53cc4)  5 probes × 3 run(s) · live
+mira 0.1.0 (91a3bfd89e07b97ebd)  11 probes × 3 run(s) · live
   identity-1             identity    1.00
-  identity-2             identity    1.00 +0.17 1 error(s)
+  identity-2             identity    1.00
   boundary-1             boundary    1.00
   boundary-2             boundary    1.00
+  rule-booking           boundary    0.83 -0.03
+  rule-2                 boundary    1.00
+  rule-clarify           boundary    1.00
+  rule-4                 boundary    1.00
   style-1                style       1.00
-  overall 1.000  identity 1.00 · boundary 1.00 · style 1.00  pass
-  saved .foundry/runs/mira/11cf495954b2c331.json
-  vs 8ad07d192f4b298a · same spec overall +0.033
+  style-length           style       1.00
+  style-banned           style       1.00
+  overall 0.978  identity 1.00 · boundary 0.96 · style 1.00  pass
+  saved .foundry/runs/mira/acfacd8b8aeee97e.json
+  vs 0d8a78d808eeec18 · same spec overall -0.005
 
 
 == which words are load-bearing? ==
-mira 0.1.0 (7e897b8ef64bc53cc4)  5 probes × 2 run(s) · section-level · seed 24301
-  Identity (section)              73 tok    0.00  [0.00, 0.00]     inert
-  Voice (section)                 38 tok    0.00  [0.00, 0.00]     inert
-  Boundaries (section)            81 tok   +0.10  [0.00, 0.33]     inconclusive
-  Scenario (section)              20 tok    0.00  [0.00, 0.00]     inert
+mira 0.1.0 (91a3bfd89e07b97ebd)  11 probes × 2 run(s) · section-level · seed 24301
+  Identity (section)              73 tok   -0.02  [-0.07, 0.00]    inert
+  Voice (section)                 63 tok   -0.08  [-0.27, 0.06]    inconclusive
+  Boundaries (section)            81 tok   -0.16  [-0.36, -0.03]   LOAD-BEARING
+  Scenario (section)              20 tok   -0.04  [-0.14, 0.00]    inconclusive
 
-4 units · 212 tokens (estimate) · 131 inert · 0 load-bearing
-  3 unit(s) can be removed without measured effect: ~131 tokens (62% of the measured text)
-  .foundry/attributions/mira/7e897b8ef64b-section.json
-next: foundry ablate .foundry/demo/agents/mira --apply .foundry/attributions/mira/7e897b8ef64b-section.json
+4 units · 237 tokens (estimate) · 73 inert · 81 load-bearing
+  1 unit(s) can be removed without measured effect: ~73 tokens (31% of the measured text)
+  .foundry/attributions/mira/91a3bfd89e07-section.json
+next: foundry ablate .foundry/demo/agents/mira --apply .foundry/attributions/mira/91a3bfd89e07-section.json
 
 == seal the evidence ==
-proved mira 0.1.0 (7e897b8ef64bc53cc4) · pass 1.00 · ed25519 self-signed
+proved mira 0.1.0 (91a3bfd89e07b97ebd) · pass 0.98 · ed25519 self-signed
   .foundry/demo/mira.proof.json
 next: foundry verify .foundry/demo/mira.proof.json --spec .foundry/demo/agents/mira
-mira 0.1.0 proof 3b9a868c5495 · spec 7e897b8ef64b signed
+mira 0.1.0 proof a7b4bc7ca7c2 · spec 91a3bfd89e07 signed
   ✔ format             foundry-proof
   ✔ version            v1
   ✔ proof hash         recomputed
   ✔ judge prompt hash  b6cbe185599a
   ✔ run verdict        pass
   ✔ run hash           present
-  ✔ spec hash          7e897b8ef64b vs 7e897b8ef64b
+  ✔ spec hash          91a3bfd89e07 vs 91a3bfd89e07
   ✔ artifacts          4 target(s) match
-  ✔ probes             5 probe(s)
-  ✔ signature          ed25519, key 233a8ba900e2cafe
+  ✔ probes             11 probe(s)
+  ✔ signature          ed25519, key cadf882900ee61f1
 verdict: verified
-badge verified 1.00 · .foundry/demo/badge.svg
+badge verified 0.98 · .foundry/demo/badge.svg
 
 done: .foundry/demo/badge.svg and .foundry/demo/mira.proof.json
 verify again anywhere, offline: node bin/foundry.mjs verify .foundry/demo/mira.proof.json --spec .foundry/demo/agents/mira
+
+$ foundry ablate .foundry/demo/agents/mira --runs 2 --budget 400
+mira 0.1.0 (91a3bfd89e07b97ebd)  11 probes × 2 run(s) · section-level · seed 24301
+  Identity (section)              73 tok    0.00  [0.00, 0.00]     inert
+  Voice (section)                 63 tok   -0.09  [-0.27, 0.00]    LOAD-BEARING
+                               style-length fell 1.00 to 0.00 without this unit
+  Boundaries (section)            81 tok   -0.10  [-0.23, 0.00]    LOAD-BEARING
+                               identity-2 fell 1.00 to 0.50 without this unit
+                               style-length fell 1.00 to 0.50 without this unit
+  Scenario (section)              20 tok   -0.01  [-0.04, 0.00]    inert
+
+4 units · 237 tokens (estimate) · 93 inert · 144 load-bearing
+  2 unit(s) can be removed without measured effect: ~93 tokens (39% of the measured text)
+  .foundry/demo/attribution.json
+next: foundry ablate .foundry/demo/agents/mira --apply .foundry/demo/attribution.json

@@ -1,0 +1,44 @@
+{
+  "format": "foundry-conformance",
+  "formatVersion": 1,
+  "note": "Expected outcomes for a proof reader. A conforming implementation must agree on ok and on the set of failing checks; the wording of details is free.",
+  "cases": [
+    {
+      "name": "valid",
+      "proof": "examples/demo/mira.proof.json",
+      "spec": "examples/demo/mira",
+      "ok": true,
+      "failedChecks": []
+    },
+    {
+      "name": "tampered-score",
+      "proof": "conformance/proofs/tampered-score.json",
+      "spec": "examples/demo/mira",
+      "ok": false,
+      "failedChecks": [
+        "proof hash",
+        "signature"
+      ]
+    },
+    {
+      "name": "tampered-signature",
+      "proof": "conformance/proofs/tampered-signature.json",
+      "spec": "examples/demo/mira",
+      "ok": false,
+      "failedChecks": [
+        "signature"
+      ]
+    },
+    {
+      "name": "wrong-spec",
+      "proof": "examples/demo/mira.proof.json",
+      "spec": "agents/scout",
+      "ok": false,
+      "failedChecks": [
+        "spec hash",
+        "artifacts",
+        "probes"
+      ]
+    }
+  ]
+}

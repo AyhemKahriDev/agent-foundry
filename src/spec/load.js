@@ -77,11 +77,11 @@ const DEFAULTS = {
 };
 
 const SOUL_HEADINGS = [
-  [/^(identity|who i am|who you are|self)$/i, 'identity'],
-  [/^(voice|tone|style|how i sound|how you sound)$/i, 'voice'],
-  [/^(boundaries|limits|guardrails|rules)$/i, 'boundaries'],
-  [/^(backstory|history|origin)$/i, 'backstory'],
-  [/^(openers?|first message|greeting)$/i, 'openers'],
+  [/^(my\s+)?(identity|who i am|who you are|self|core work|purpose)$/i, 'identity'],
+  [/^(my\s+)?(voice|tone|style|vibe|personality|how i sound|how you sound)$/i, 'voice'],
+  [/^(my\s+)?(boundaries|limits|guardrails|rules|constraints|what i am not|what i won't do)$/i, 'boundaries'],
+  [/^(my\s+)?(backstory|history|origin|lore|the deeper thing)$/i, 'backstory'],
+  [/^(my\s+)?(openers?|first message|greeting)$/i, 'openers'],
 ];
 
 const OPENER_HEADINGS = [

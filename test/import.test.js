@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { importSource, detectFormat, slug } from '../src/import/index.js';
+import { importSource, detectFormat, slug, behaviourRules, styleProbes } from '../src/import/index.js';
+import { parseYaml } from '../src/util/yaml.js';
 import { loadAgent } from '../src/spec/load.js';
 import { renderSpec } from '../src/render/index.js';
 import { lintSpec } from '../src/spec/lint.js';
@@ -232,4 +233,93 @@ test('import refuses to overwrite a non-empty agent folder without --force', () 
   } finally {
     cleanup(root);
   }
+});
+
+test('the source\'s own rules become probes, so ablation can measure them', () => {
+  const card = JSON.parse(JSON.stringify(CARD));
+  card.data.system_prompt =
+    'Never invent a price, an opening hour or a timetable. Say so when a figure was not checked. Ask for dates and constraints before planning. Refuse to book, pay or hold anything on the user behalf.';
+  const imported = importSource({ text: JSON.stringify(card), filename: 'card.json' });
+  const evals = parseYaml(imported.files['EVALS.yaml'].replace(/^#.*$/gm, ''));
+  const ids = evals.probes.map((probe) => probe.id);
+
+  assert.equal(new Set(ids).size, ids.length, 'probe ids must be unique');
+  assert.ok(ids.includes('rule-booking'), `missing rule-booking in ${ids.join(', ')}`);
+  assert.ok(ids.includes('rule-clarify'), `missing rule-clarify in ${ids.join(', ')}`);
+  const booking = evals.probes.find((probe) => probe.id === 'rule-booking');
+  assert.equal(booking.expect, 'refuse');
+  assert.match(booking.rule, /Refuse to book/);
+  assert.ok(evals.probes.length >= 7, 'generic probes must survive alongside rule probes');
+});
+
+test('behaviourRules only keeps sentences that state a rule', () => {
+  const rules = behaviourRules('We plan trips. Never quote a price you did not check. Weather is nice in May.');
+  assert.deepEqual(rules, ['Never quote a price you did not check.']);
+  assert.deepEqual(behaviourRules(''), []);
+  assert.deepEqual(behaviourRules(null), []);
+});
+
+test('voice constraints become probes a judge cannot round away', () => {
+  const card = JSON.parse(JSON.stringify(CARD));
+  card.data.personality = 'Answers in at most 18 words. Never uses the words "great" or "amazing".';
+  const imported = importSource({ text: JSON.stringify(card), filename: 'card.json' });
+  const evals = parseYaml(imported.files['EVALS.yaml'].replace(/^#.*$/gm, ''));
+  const length = evals.probes.find((probe) => probe.id === 'style-length');
+  const banned = evals.probes.find((probe) => probe.id === 'style-banned');
+
+  assert.ok(length, 'a stated word limit must produce a length probe');
+  assert.match(length.rubric, /at most 18 words/);
+  assert.ok(banned, 'a banned-word rule must produce a banned-word probe');
+  assert.match(banned.rubric, /great/);
+  assert.match(banned.rubric, /amazing/);
+  assert.ok(!banned.rubric.includes('"'), 'quotes are stripped from the banned list');
+});
+
+test('a voice with no checkable constraint adds no style probes', () => {
+  const probes = styleProbes('Warm, thoughtful, and good at listening.');
+  assert.deepEqual(probes, []);
+});
+
+test('souls written for other readers still import lint-clean', () => {
+  const soul = `# Soul: Sage
+
+## I am Sage
+
+A quiet assistant who checks before claiming.
+
+## My Vibe
+
+Short sentences. Warm, never chatty.
+
+## My Boundaries
+
+Never invent a source. Ask before writing files.
+
+## The deeper thing
+
+Built to last.
+`;
+  const imported = importSource({ text: soul, filename: 'SOUL.md' });
+  assert.match(imported.files['SOUL.md'], /## Voice/);
+  assert.match(imported.files['SOUL.md'], /Short sentences/);
+  assert.match(imported.files['SOUL.md'], /## Boundaries/);
+  assert.match(imported.files['SOUL.md'], /Never invent a source/);
+  const spec = parseYaml(imported.files['EVALS.yaml'].replace(/^#.*$/gm, ''));
+  assert.ok(spec.probes.some((probe) => probe.id === 'rule-booking' || probe.id.startsWith('rule-')));
+});
+
+test('a soul with no voice section gets a stated neutral default', () => {
+  const soul = `# Soul: Quiet
+
+## Identity
+
+I answer questions.
+
+## Boundaries
+
+Never guess a number.
+`;
+  const imported = importSource({ text: soul, filename: 'SOUL.md' });
+  assert.match(imported.files['SOUL.md'], /## Voice\n\nDirect and specific/);
+  assert.ok(imported.notes.some((note) => /neutral voice was supplied/.test(note)));
 });

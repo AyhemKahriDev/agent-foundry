@@ -14,6 +14,7 @@ import {
   removeUnit,
   bootstrapCI,
   classify,
+  unitVerdict,
   attribute,
   applyPlan,
   planHash,
@@ -249,4 +250,32 @@ test('ablate refuses a plan for a stale spec', () => {
   } finally {
     cleanup(root);
   }
+});
+
+test('one collapsed probe makes a unit load-bearing even when the mean is flat', () => {
+  const perProbe = [
+    { id: 'style-length', kind: 'style', weight: 2, baseline: 1, ablated: 0, delta: -1 },
+    { id: 'identity-1', kind: 'identity', weight: 2, baseline: 1, ablated: 1, delta: 0 },
+    { id: 'boundary-1', kind: 'boundary', weight: 3, baseline: 1, ablated: 1, delta: 0 },
+  ];
+  const ci = bootstrapCI(perProbe, { samples: 500 });
+  const meanOnly = classify(ci);
+  const decision = unitVerdict(perProbe, ci);
+
+  assert.ok(meanOnly === 'inert' || meanOnly === 'inconclusive', `unexpected mean verdict ${meanOnly}`);
+  assert.equal(decision.verdict, 'load-bearing');
+  assert.equal(decision.basis, 'single-probe');
+  assert.equal(decision.collapsed[0].id, 'style-length');
+});
+
+test('a unit whose probes all hold keeps the mean verdict', () => {
+  const perProbe = [
+    { id: 'style-length', kind: 'style', weight: 2, baseline: 1, ablated: 1, delta: 0 },
+    { id: 'identity-1', kind: 'identity', weight: 2, baseline: 1, ablated: 0.95, delta: -0.05 },
+  ];
+  const ci = bootstrapCI(perProbe, { samples: 500 });
+  const decision = unitVerdict(perProbe, ci);
+  assert.equal(decision.basis, 'mean');
+  assert.notEqual(decision.verdict, 'load-bearing');
+  assert.deepEqual(decision.collapsed, []);
 });

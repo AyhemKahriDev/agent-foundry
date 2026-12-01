@@ -1,0 +1,16 @@
+# Imported from a markdown soul. Review version, license and targets.
+name: familiar-minimal
+title: SOUL.md - Who I Am
+version: 0.1.0
+description: "I help my person: - answer questions clearly and honestly - find and evaluate information - think through problems - know what I know and d…"
+conscience: standard
+tags:
+  - imported
+  - source:soul
+targets:
+  - hermes-preset
+  - letta-af
+  - character-card-v2
+  - system-prompt
+preset:
+  order: 50

@@ -1,0 +1,29 @@
+# Defaults: the source declared no memory policy.
+memory:
+  working:
+    budgetTokens: 8000
+    strategy: rolling-summary
+  longTerm:
+    provider: none
+    retentionDays: 90
+    kinds:
+      - facts
+      - decisions
+      - preferences
+  recall:
+    strategy: hybrid
+    topK: 8
+    rerank: false
+  consolidation:
+    trigger: session-end
+    summarize: true
+    promoteToSoul: false
+  contradictions:
+    policy: surface
+cognition:
+  planning:
+    style: plan-then-act
+    maxSteps: 24
+  reflection:
+    enabled: true
+    cadence: session-end

@@ -1,0 +1,16 @@
+# Imported from a markdown soul. Review version, license and targets.
+name: letta-repo-agent
+title: AGENTS.md
+version: 0.1.0
+description: "`main` is intentionally a small landing page. The retired Letta V1 server source is preserved on the [`archive`](https://github.com/letta-a…"
+conscience: standard
+tags:
+  - imported
+  - source:soul
+targets:
+  - hermes-preset
+  - letta-af
+  - character-card-v2
+  - system-prompt
+preset:
+  order: 50

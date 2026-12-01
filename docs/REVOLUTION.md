@@ -394,6 +394,19 @@ and `docs/LAUNCH.md` with the demo, channels, KPIs and falsifiable bets). Proven
 `git clone`: 220 tests, 217 pass, 0 fail, plus render → import → eval → ci → prove → verify →
 ablate → matrix/conform → badge in the clone.
 
+**Then measured live (2026-12-01), which is what the launch copy now cites.** `scripts/demo.sh`
+against a real endpoint: import → 11 probes (3 of them derived from the source's own rules, 2 from
+its voice constraints) → baseline 0.983 → ablation at section level (39% of 237 measured tokens
+inert; Voice and Boundaries load-bearing, each naming the probe that collapsed) → proof
+`a7b4bc7ca7c2` → `verdict: verified` → badge 0.98. Committed at `examples/demo/` with the
+transcript. Two changes came out of running it, both real defects rather than cosmetics: the
+importer now generates probes from the source instead of a fixed list (a rule no probe exercises
+cannot be measured), and a unit whose removal collapses a single probe is classified load-bearing
+with the probe named, because the weighted mean hides exactly the case the product exists to
+report. Third-party readers get `conformance/`: four cases with the exact set of checks that must
+fail, asserted by `test/conformance.test.js` (234 tests, 231 pass, 3 skipped). Still open from R5:
+the 20-template gallery and npm publication.
+
 ---
 
 ## 8. Launch plan

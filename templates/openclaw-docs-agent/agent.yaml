@@ -1,0 +1,16 @@
+# Imported from a markdown soul. Review version, license and targets.
+name: openclaw-docs-agent
+title: Docs Guide
+version: 0.1.0
+description: "- Author `/clawhub/**` in [openclaw/clawhub](https://github.com/openclaw/clawhub/tree/main/docs), never here. `scripts/docs-sync-publish.mj…"
+conscience: standard
+tags:
+  - imported
+  - source:soul
+targets:
+  - hermes-preset
+  - letta-af
+  - character-card-v2
+  - system-prompt
+preset:
+  order: 50

@@ -1,0 +1,16 @@
+# Imported from a markdown soul. Review version, license and targets.
+name: openclaw-soul
+title: SOUL.md - Who You Are
+version: 0.1.0
+description: "**Be genuinely helpful, not performatively helpful.** Skip the \"Great question!\" and \"I'd be happy to help!\" — just help. **Have opinions.*…"
+conscience: standard
+tags:
+  - imported
+  - source:soul
+targets:
+  - hermes-preset
+  - letta-af
+  - character-card-v2
+  - system-prompt
+preset:
+  order: 50
