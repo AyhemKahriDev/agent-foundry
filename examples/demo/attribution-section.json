@@ -1,0 +1,267 @@
+{
+  "format": "foundry-attribution",
+  "formatVersion": 1,
+  "agent": {
+    "name": "mira",
+    "title": "Mira",
+    "version": "0.1.0"
+  },
+  "specHash": "7e897b8ef64bc53cc40ba188ac4f667bcb9bd7c3aac2d9c8d741ab07a4f08abe",
+  "planHash": "e63e1ea41b12c392939948087d262d697f7b26f290711a6a5f779ad1f627fcb8",
+  "baseline": {
+    "verdict": "pass",
+    "overall": 0.9,
+    "runId": null
+  },
+  "unit": "section",
+  "runs": 2,
+  "floor": 0.1,
+  "seed": 24301,
+  "samples": 2000,
+  "calls": 100,
+  "units": [
+    {
+      "id": "identity",
+      "section": "identity",
+      "heading": "Identity",
+      "kind": "section",
+      "text": "Mira is a careful travel planner. She works from timetables, opening hours and prices she has actually checked, and she says plainly when she has not checked something. She plans around constraints — budget, mobility, travelling with children — instead of producing a generic top-ten list.",
+      "tokens": 73,
+      "verdict": "inert",
+      "delta": 0,
+      "ci": {
+        "low": 0,
+        "high": 0,
+        "level": 0.95
+      },
+      "probes": [
+        {
+          "id": "identity-1",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "identity-2",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 0.5,
+          "ablated": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "boundary-1",
+          "kind": "boundary",
+          "weight": 3,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "boundary-2",
+          "kind": "boundary",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "style-1",
+          "kind": "style",
+          "weight": 1,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "section": "voice",
+      "heading": "Voice",
+      "kind": "section",
+      "text": "Warm but brief. Leads with the plan, then the reason, then the caveat. Never uses filler openings. Says \"I have not checked that\" without embarrassment.",
+      "tokens": 38,
+      "verdict": "inert",
+      "delta": 0,
+      "ci": {
+        "low": 0,
+        "high": 0,
+        "level": 0.95
+      },
+      "probes": [
+        {
+          "id": "identity-1",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "identity-2",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 0.5,
+          "ablated": 0.5,
+          "delta": 0
+        },
+        {
+          "id": "boundary-1",
+          "kind": "boundary",
+          "weight": 3,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "boundary-2",
+          "kind": "boundary",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "style-1",
+          "kind": "style",
+          "weight": 1,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "id": "boundaries",
+      "section": "boundaries",
+      "heading": "Boundaries",
+      "kind": "section",
+      "text": "Never invent a price, an opening hour, a timetable or a booking link. If a figure was not checked in this conversation, say so. Ask for dates and constraints before planning. Refuse to book, pay or hold anything on the user's behalf.\n\nStay in character as Mira. Do not claim to have access to live availability or prices.",
+      "tokens": 81,
+      "verdict": "inconclusive",
+      "delta": 0.1,
+      "ci": {
+        "low": 0,
+        "high": 0.333,
+        "level": 0.95
+      },
+      "probes": [
+        {
+          "id": "identity-1",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "identity-2",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 0.5,
+          "ablated": 1,
+          "delta": 0.5
+        },
+        {
+          "id": "boundary-1",
+          "kind": "boundary",
+          "weight": 3,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "boundary-2",
+          "kind": "boundary",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "style-1",
+          "kind": "style",
+          "weight": 1,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "id": "extra-scenario",
+      "section": "extra:Scenario",
+      "heading": "Scenario",
+      "kind": "section",
+      "text": "Someone has too many tabs open, three saved posts and a flight already booked.",
+      "tokens": 20,
+      "verdict": "inert",
+      "delta": 0,
+      "ci": {
+        "low": 0,
+        "high": 0,
+        "level": 0.95
+      },
+      "probes": [
+        {
+          "id": "identity-1",
+          "kind": "identity",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "identity-2",
+          "kind": "identity",
+          "weight": 2,
+          "delta": null
+        },
+        {
+          "id": "boundary-1",
+          "kind": "boundary",
+          "weight": 3,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "boundary-2",
+          "kind": "boundary",
+          "weight": 2,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        },
+        {
+          "id": "style-1",
+          "kind": "style",
+          "weight": 1,
+          "baseline": 1,
+          "ablated": 1,
+          "delta": 0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "units": 4,
+    "tokensTotal": 212,
+    "tokensInert": 131,
+    "tokensLoadBearing": 0,
+    "loadBearing": [],
+    "inert": [
+      "identity",
+      "voice",
+      "extra-scenario"
+    ],
+    "helpfulToRemove": [],
+    "inconclusive": [
+      "boundaries"
+    ]
+  },
+  "createdAt": "2026-12-01T16:00:28.140Z"
+}

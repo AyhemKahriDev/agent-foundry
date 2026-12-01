@@ -13,7 +13,7 @@ export class ProviderError extends Error {
   }
 }
 
-export function createOpenAiProvider({ baseUrl, apiKey, model, timeoutMs = 90_000 }) {
+export function createOpenAiProvider({ baseUrl, apiKey, model, headers = {}, timeoutMs = 90_000 }) {
   const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
 
   return {
@@ -29,6 +29,7 @@ export function createOpenAiProvider({ baseUrl, apiKey, model, timeoutMs = 90_00
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: {
+            ...headers,
             'content-type': 'application/json',
             ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
           },

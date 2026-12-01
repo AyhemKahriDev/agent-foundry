@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="20" role="img" aria-label="foundry: verified 1.00">
+  <title>foundry: verified 1.00</title>
+  <rect width="156" height="20" rx="3" fill="#555"/>
+  <rect x="58" width="98" height="20" rx="3" fill="#4c1"/>
+  <rect x="58" width="4" height="20" fill="#4c1"/>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="29" y="14">foundry</text>
+    <text x="107" y="14">verified 1.00</text>
+  </g>
+</svg>

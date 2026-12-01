@@ -1,0 +1,20 @@
+# Cards carry no tool policy: least privilege was chosen.
+runtime:
+  target: hermes
+  timeContext: true
+tools:
+  allow: []
+  deny: []
+  limits:
+    maxSteps: 24
+    timeoutSeconds: 600
+permissions:
+  fileWrite: none
+  shell: never
+  network: deny
+output:
+  contract: concise-markdown
+  language: en
+escalation:
+  onBlocked: report
+  askUserAfter: 3

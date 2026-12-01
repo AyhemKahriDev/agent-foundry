@@ -20,7 +20,7 @@ whose headline number is invented is the one mistake this product cannot survive
 
 Attribution for the demo:
 
-> Show HN: I deleted {{PERCENT}}% of my agent's prompt and its behaviour didn't change
+> Show HN: I ablated my agent's prompt — 62% of it was inert
 
 If the ablation finds almost nothing inert, use the honest fallback:
 
@@ -38,12 +38,16 @@ Agent Foundry treats an agent's identity as a versioned artefact with tests:
 - **Measure.** Probes with rubrics, a judge whose prompt is hashed into every run, N runs per
   probe, and a noise floor instead of a vibe.
 - **Ablate.** Delete one section or sentence at a time, re-run the probes, and report a 95%
-  interval per unit. On my demo agent, {{PERCENT}}% of the measured text was inert — removing it
-  changed nothing beyond noise. The lines that matter come back with an interval that excludes
-  zero.
+  interval per unit. On my demo agent, 62% of the measured text was inert — removing it changed
+  nothing beyond noise. Only 20 of those tokens could actually be removed, because the character-card
+  format marks sections as required and the pruner refuses to delete them. That is the finding, not
+  a limitation: the section structure was decoration. The lines that matter come back with an
+  interval that excludes zero.
 - **Prove.** `foundry prove` seals the spec hash, every rendered target's hash, the probe set,
   the judge identity, the harness version and the run summary under an Ed25519 signature.
-  `foundry verify` recomputes all of it offline. No account, no network.
+  `foundry verify` recomputes all of it offline. No account, no network. The demo baseline was
+  **1.00** overall (5 probes × 3 runs); the proof hash starts **3b9a868c5495** and `verify` returns
+  `verdict: verified`.
 - **Gate.** `foundry ci` fails a PR when a probe regresses past the floor; `foundry badge` is
   green only when a stored proof verifies.
 
@@ -60,14 +64,14 @@ jailbreak tool. A proof is evidence about bytes, not an identity.
 I'd especially like feedback on the ablation statistics: is a cluster bootstrap over probes the
 right interval for suites this small, or should it resample attempts within probes?
 
-Repo: https://github.com/{{OWNER}}/agent-foundry (Apache-2.0)
+Repo: https://github.com/AyhemKahriDev/agent-foundry (Apache-2.0)
 
 ## First comment (post immediately)
 
 The three commands from the video:
 
 ```
-npm i -g agent-foundry        # or: npx agent-foundry
+npx github:AyhemKahriDev/agent-foundry --help
 foundry import mira.card.json --into agents
 foundry ablate agents/mira --unit sentence --runs 3
 ```
@@ -89,7 +93,7 @@ The demo agent and its proof from the video are committed at `examples/demo/` �
 Title: **Verify the demo proof yourself (no model, no network)**
 
 ```bash
-git clone https://github.com/{{OWNER}}/agent-foundry
+git clone https://github.com/AyhemKahriDev/agent-foundry
 cd agent-foundry
 node --test                                    # 220 tests, no dependencies
 node bin/foundry.mjs verify examples/demo/mira.proof.json --spec examples/demo/mira

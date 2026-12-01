@@ -8,11 +8,21 @@ export function evalConfigFromEnv(env = process.env) {
   const baseUrl = (env.FOUNDRY_BASE_URL ?? '').replace(/\/+$/, '');
   if (!baseUrl) return null;
   const model = env.FOUNDRY_MODEL ?? null;
+  let headers = {};
+  if (env.FOUNDRY_HEADERS) {
+    try {
+      const parsed = JSON.parse(env.FOUNDRY_HEADERS);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) headers = parsed;
+    } catch {
+      headers = {};
+    }
+  }
   return {
     baseUrl,
     apiKey: env.FOUNDRY_API_KEY ?? '',
     model,
     judgeModel: env.FOUNDRY_JUDGE_MODEL ?? model,
+    headers,
   };
 }
 

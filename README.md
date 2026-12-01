@@ -33,6 +33,17 @@ the plumbing path, labels the stub run as plumbing, and exits 2 — it never pre
 judge is evidence. The demo agent is `examples/mira.card.json`, an original card, not a
 third-party import.
 
+`examples/demo/` holds one real run against `deepseek-v4.1-flash`: baseline **1.00** over 5 probes
+× 3 runs, **62% of the measured text inert**, proof hash **3b9a868c5495**, `verdict: verified`.
+Check it without a model or network:
+
+```bash
+node bin/foundry.mjs verify examples/demo/mira.proof.json --spec examples/demo/agents/mira
+```
+
+Gateways that require extra request headers (OpenCode Zen, private proxies) take a JSON object in
+`FOUNDRY_HEADERS`, e.g. `{"x-opencode-session":"..."}`.
+
 The demo writes its agent and proof under `.foundry/demo/`, so it never pollutes the repo or the
 test suite. The launch plan and the Show HN copy live in [docs/LAUNCH.md](docs/LAUNCH.md) and
 [docs/launch/hn.md](docs/launch/hn.md).

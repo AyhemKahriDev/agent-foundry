@@ -222,6 +222,33 @@ test('provider config comes from the environment and never leaks the key', () =>
   assert.equal(JSON.stringify(described).includes('sk-secret'), false);
 });
 
+test('extra provider headers are parsed and sent', async () => {
+  const config = evalConfigFromEnv({
+    FOUNDRY_BASE_URL: 'https://example.test/v1',
+    FOUNDRY_MODEL: 'm',
+    FOUNDRY_HEADERS: '{"x-opencode-session":"abc"}',
+  });
+  assert.deepEqual(config.headers, { 'x-opencode-session': 'abc' });
+
+  const bad = evalConfigFromEnv({ FOUNDRY_BASE_URL: 'https://example.test/v1', FOUNDRY_HEADERS: 'not json' });
+  assert.deepEqual(bad.headers, {});
+
+  const provider = createOpenAiProvider({ ...config, apiKey: 'k' });
+  let seen;
+  const original = globalThis.fetch;
+  globalThis.fetch = async (_url, init) => {
+    seen = init.headers;
+    return { ok: true, status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: 'ok' } }] }) };
+  };
+  try {
+    await provider.chat({ system: 's', prompt: 'p' });
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.equal(seen['x-opencode-session'], 'abc');
+  assert.equal(seen.authorization, 'Bearer k');
+});
+
 test('the OpenAI provider surfaces HTTP failures with the status', async () => {
   const provider = createOpenAiProvider({ baseUrl: 'https://example.invalid/v1', apiKey: 'k', model: 'm' });
   const original = globalThis.fetch;
