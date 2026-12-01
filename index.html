@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Foundry — your prompt is not your agent, the proof is</title>
+<meta name="description" content="Import an agent spec, measure it with probes and a hashed judge, ablate which lines are load-bearing, and seal a proof anyone can verify offline. Apache-2.0, Node 20+, zero dependencies.">
+<style>
+  :root {
+    --bg: #050505;
+    --fg: #f2f2ef;
+    --muted: #9a9a95;
+    --line: #232323;
+    --accent: #7ee787;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  header { border-bottom: 1px solid var(--line); }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; padding: 18px 0; font-size: 13px; letter-spacing: .02em;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .mark {
+    width: 18px; height: 18px; border: 1px solid var(--fg);
+    display: grid; place-items: center; font-family: var(--mono); font-size: 10px;
+  }
+  .nav a { color: var(--muted); }
+  .nav a:hover { color: var(--fg); }
+  .nav .links { display: flex; gap: 20px; }
+  .hero { padding: 96px 0 72px; }
+  .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 26px;
+  }
+  h1 {
+    font-size: clamp(42px, 7.2vw, 86px); line-height: .98;
+    letter-spacing: -.035em; font-weight: 600; margin: 0 0 26px; max-width: 15ch;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { font-size: clamp(17px, 2vw, 21px); color: var(--muted); max-width: 62ch; margin: 0 0 34px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid var(--line); padding: 12px 18px;
+    font-size: 14px; color: var(--fg); background: transparent;
+  }
+  .btn:hover { border-color: var(--fg); }
+  .btn.primary { background: var(--fg); color: #050505; border-color: var(--fg); font-weight: 600; }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn code { font-family: var(--mono); font-size: 12px; color: inherit; }
+  .rule { border-top: 1px solid var(--line); }
+  section { padding: 64px 0; }
+  .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; }
+  h2 {
+    font-size: 13px; font-family: var(--mono); letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 22px; font-weight: 500;
+  }
+  .lead { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.28; letter-spacing: -.015em; margin: 0 0 22px; }
+  .body p { color: var(--muted); margin: 0 0 16px; }
+  .body strong { color: var(--fg); font-weight: 600; }
+  .card {
+    border: 1px solid var(--line); padding: 26px;
+  }
+  .card .label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .metric { font-family: var(--mono); font-size: 46px; letter-spacing: -.03em; line-height: 1; margin: 12px 0 6px; }
+  .metric span { font-size: 16px; color: var(--muted); letter-spacing: 0; }
+  .ok { color: var(--accent); }
+  .rows { margin-top: 22px; border-top: 1px solid var(--line); }
+  .row { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .row span:first-child { color: var(--muted); }
+  .row code { font-family: var(--mono); font-size: 12px; }
+  pre {
+    margin: 0; border: 1px solid var(--line); padding: 20px;
+    overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.7; color: #d7d7d2;
+  }
+  pre .c { color: #6f6f6a; }
+  pre .g { color: var(--accent); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .step { background: var(--bg); padding: 26px; }
+  .step .n { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .12em; }
+  .step h3 { font-size: 17px; margin: 14px 0 8px; letter-spacing: -.01em; }
+  .step p { font-size: 14px; color: var(--muted); margin: 0; }
+  .caveat { font-size: 13px; color: var(--muted); border-left: 1px solid var(--line); padding-left: 16px; margin-top: 22px; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 46px; font-size: 12px; color: var(--muted); }
+  footer .flex { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  footer a:hover { color: var(--fg); }
+  @media (max-width: 820px) {
+    .grid, .steps { grid-template-columns: 1fr; }
+    .steps { gap: 1px; }
+    .hero { padding: 64px 0 48px; }
+    .nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="mark">AF</span> Agent Foundry</div>
+    <div class="links">
+      <a href="https://github.com/AyhemKahriDev/agent-foundry">Source</a>
+      <a href="https://github.com/AyhemKahriDev/agent-foundry/blob/master/docs/SPEC.md">Spec</a>
+      <a href="https://doi.org/10.5281/zenodo.24722932">Paper</a>
+      <a href="https://github.com/AyhemKahriDev/agent-foundry/releases/tag/v0.3.0">v0.3.0</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">Apache-2.0 · Node 20+ · zero dependencies · no cloud</p>
+    <h1>Your prompt is not your agent. <em>The proof is.</em></h1>
+    <p class="sub">Import the agent you already have, measure it with probes and a hashed judge, delete one line at a time to see what is load-bearing, and seal the result in a proof a stranger can verify offline.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/AyhemKahriDev/agent-foundry">Clone the repo</a>
+      <a class="btn" href="https://github.com/AyhemKahriDev/agent-foundry/releases/tag/v0.3.0">Release v0.3.0</a>
+      <a class="btn" href="https://doi.org/10.5281/zenodo.24722932">Read the paper <code>DOI</code></a>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section>
+    <div class="grid">
+      <div class="body">
+        <h2>The claim</h2>
+        <p class="lead">A score is not evidence. A dashboard is the vendor's story. A proof is a file that recomputes.</p>
+        <p>Every run binds the spec hash, the hash of every compiled target, the probe set, the judge prompt hash and the run summary under an <strong>Ed25519</strong> signature. <code>foundry verify</code> recomputes all of it with no model and no network.</p>
+        <p>It does not say the agent is good. It says these exact bytes produced this exact result — and it names the first byte that changed.</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="label">Committed demo run</div>
+          <div class="metric">1.00 <span>baseline</span></div>
+          <div class="rows">
+            <div class="row"><span>measured text inert</span><code>62%</code></div>
+            <div class="row"><span>probes × runs</span><code>5 × 3</code></div>
+            <div class="row"><span>proof hash</span><code>3b9a868c5495</code></div>
+            <div class="row"><span>signature</span><code class="ok">ed25519 · verified</code></div>
+          </div>
+        </div>
+        <p class="caveat">Only 20 tokens were actually removable: the character-card format marks sections as required. The section structure measured as decoration — that is the finding, not a footnote.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section>
+    <h2>Verify it without trusting me</h2>
+    <pre><code><span class="c">$</span> git clone https://github.com/AyhemKahriDev/agent-foundry
+<span class="c">$</span> cd agent-foundry
+<span class="c">$</span> node bin/foundry.mjs verify examples/demo/mira.proof.json \
+      --spec examples/demo/agents/mira
+<span class="g">verdict: verified</span></code></pre>
+    <p class="caveat">Then edit one word in <code>examples/demo/agents/mira/SOUL.md</code> and run it again: the spec hash and every artifact line fail. That is the point.</p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section>
+    <h2>The loop</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="n">01</div>
+        <h3>Import</h3>
+        <p>Character cards, Letta <code>.af</code>, AGENTS.md, SOUL.md, compiled Hermes presets, plain prompts. No retyping.</p>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <h3>Measure &amp; ablate</h3>
+        <p>Probes with rubrics, a judge whose prompt is hashed into every run, N runs per probe, and a 95% interval per spec unit.</p>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <h3>Prove</h3>
+        <p>Seal the evidence, verify offline, gate promotion and CI on a proof that still verifies.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section>
+    <div class="grid">
+      <div class="body">
+        <h2>What it is not</h2>
+        <p>Not a runtime, not a memory store, not a credential or agent passport, not a jailbreak tool. One spec compiles to four targets — Hermes preset, Letta <code>.af</code>, character-card-v2, raw system prompt — plus AGENTS.md and SKILL.md.</p>
+        <p><strong>Zero dependencies.</strong> Everything lives in your repo or <code>.foundry/</code>. No accounts, no telemetry.</p>
+      </div>
+      <div class="body">
+        <h2>Status</h2>
+        <p>v0.3.0 is the first public release: 218 tests pass, 3 skipped, 0 fail. One real demo run is committed and verifies from a fresh clone. npm publishing is pending; clone and run <code>node bin/foundry.mjs</code>.</p>
+        <p>The method is published as prior art: <a href="https://doi.org/10.5281/zenodo.24722932" style="border-bottom:1px solid var(--line)">Proof-Carrying Agent Work</a> (CC BY 4.0).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap flex">
+    <span>Agent Foundry · Apache-2.0 · paper CC BY 4.0</span>
+    <span><a href="https://github.com/AyhemKahriDev/agent-foundry">GitHub</a> · <a href="https://doi.org/10.5281/zenodo.24722932">DOI</a></span>
+  </div>
+</footer>
+</body>
+</html>
