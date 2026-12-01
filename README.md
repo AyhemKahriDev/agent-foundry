@@ -36,7 +36,7 @@ judge is evidence. The demo agent is `examples/mira.card.json`, an original card
 third-party import.
 
 `examples/demo/` holds one real run against `deepseek-v4.1-flash`: baseline **1.00** over 5 probes
-× 3 runs, **62% of the measured text inert**, proof hash **3b9a868c5495**, `verdict: verified`.
+× 3 runs, Voice and Boundaries load-bearing while Identity sat on the noise floor, proof hash **50f0fd0d58f3**, `verdict: verified`.
 Check it without a model or network:
 
 ```bash

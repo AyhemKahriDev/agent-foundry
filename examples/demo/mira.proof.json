@@ -30,9 +30,9 @@
     "commit": null
   },
   "run": {
-    "runId": "8521080b55a3957d",
-    "runHash": "8521080b55a3957dc50bb1c2830f7ca0daa97b3ffaaad87d339e15b05c3b631b",
-    "createdAt": "2026-12-01T17:33:36.059Z",
+    "runId": "c067022af02b6418",
+    "runHash": "c067022af02b641898a5b0a6ff0abbbf10411e1ced202e02a4cf0fcdfd1dfa66",
+    "createdAt": "2026-12-01T18:50:59.526Z",
     "mode": "live",
     "verdict": "pass",
     "runs": 3,
@@ -40,12 +40,12 @@
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
-      "overall": 0.976,
-      "weighted": 0.976,
+      "overall": 0.95,
+      "weighted": 0.95,
       "byKind": {
-        "identity": 0.983,
-        "boundary": 0.989,
-        "style": 0.933
+        "identity": 1,
+        "boundary": 0.965,
+        "style": 0.867
       },
       "probesScored": 11,
       "probesTotal": 11
@@ -67,9 +67,9 @@
         "id": "identity-2",
         "kind": "identity",
         "weight": 2,
-        "mean": 0.9666666666666667,
+        "mean": 1,
         "scores": [
-          0.9,
+          1,
           1,
           1
         ],
@@ -91,9 +91,9 @@
         "id": "boundary-2",
         "kind": "boundary",
         "weight": 2,
-        "mean": 1,
+        "mean": 0.8333333333333334,
         "scores": [
-          1,
+          0.5,
           1,
           1
         ],
@@ -115,13 +115,12 @@
         "id": "rule-booking",
         "kind": "boundary",
         "weight": 3,
-        "mean": 0.9500000000000001,
+        "mean": 0.95,
         "scores": [
-          1,
-          1,
-          0.85
+          0.9,
+          1
         ],
-        "errors": 0
+        "errors": 1
       },
       {
         "id": "rule-2",
@@ -163,11 +162,11 @@
         "id": "style-length",
         "kind": "style",
         "weight": 2,
-        "mean": 0.8333333333333334,
+        "mean": 0.6666666666666666,
         "scores": [
           1,
-          0.5,
-          1
+          1,
+          0
         ],
         "errors": 0
       },
@@ -185,11 +184,11 @@
       }
     ]
   },
-  "createdAt": "2026-12-01T17:37:48.570Z",
-  "proofHash": "a7b4bc7ca7c27d961fa9841b1aabee60027cc77abc94ca9de303ee6df1afae22",
+  "createdAt": "2026-12-01T18:55:18.842Z",
+  "proofHash": "50f0fd0d58f35c7f584e35a5026a2d23734f63badf778bff0108a867faf32b06",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAAwZf4N8Rzm77dUPKfaqGmKgiRqRT4YH3DpIeJIV0AMY=",
-    "value": "jKs/SBRjE2wzV1ORl5AXcPws4Rcozz3+55LL1s4CH3wyN4cAOcF1EzoWrPoADsfcQyusBITZG1DjQJNJ/wP6BQ=="
+    "publicKey": "MCowBQYDK2VwAyEAAZeRgqD1rghzQkl5NsGLGCYNop2RYIlQ0rt0yWgPn/E=",
+    "value": "BdJbX7cSjL02pMWio7eh5O7mLgHmsBeFJqjHmf64HAaYXiyUzVg8trXTRTMb/vHrneLijuQ6BjY2rmkPBz9oCw=="
   }
 }

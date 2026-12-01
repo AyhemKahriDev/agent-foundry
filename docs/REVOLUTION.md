@@ -301,7 +301,7 @@ Voice                96    +0.02      [-0.01, 0.06]  inert
 excluding zero; on a fixture with a decorative backstory, ablation reports removable with the
 token saving; the same spec ablated twice produces identical plans at fixed runs and seed.
 
-This is the demo. "I deleted 62% of my agent's prompt and behaviour didn't move — here is the
+This is the demo. "Two runs said 8% and 39% of my agent's prompt was inert, and the probes that
 proof, verify it yourself" is a sentence nobody else in the 2026 market can write.
 
 ### 6.4 Equivalence — the compiler, actually measured
