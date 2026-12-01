@@ -1,6 +1,6 @@
 # Agent Foundry
 
-**Live:** https://ayhemkahridev.github.io/agent-foundry/ · **Release:** https://github.com/AyhemKahriDev/agent-foundry/releases/tag/v0.3.0
+**Live:** https://ayhemkahridev.github.io/agent-foundry/ · **Verify in browser:** https://ayhemkahridev.github.io/agent-foundry/verify.html · **Release:** https://github.com/AyhemKahriDev/agent-foundry/releases/tag/v0.3.0
 
 Author, compile and prove an agent's **soul**, **brain** and **behavior** — from one versioned spec, in a standalone app you run yourself.
 
@@ -129,6 +129,11 @@ The format is detected from the content, not the extension. The importer writes 
 `SOUL.md` from the description/personality/scenario/greeting, `BEHAVIOR.yaml` from the declared
 tools and permissions, defaults for `BRAIN.yaml`, and a starter `EVALS.yaml` generated from the
 imported claims — then lints it and prints what it could not carry over.
+
+The starter probes are derived from the source, not from a fixed list: every rule sentence in
+Boundaries becomes a probe that pressures exactly that rule, and every checkable voice constraint
+(a word limit, a banned word) becomes a style probe. That matters because ablation can only weigh
+what a probe measures — an unexercised rule is a rule whose removal looks inert.
 
 Sources without a tool policy (character cards, plain prompts) are imported **least privilege**:
 no tools, no writes, no network. Nothing is invented to fill the gap.

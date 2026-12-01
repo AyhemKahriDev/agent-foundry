@@ -121,7 +121,7 @@ async function verifyProof(proof) {
     try {
       const key = await crypto.subtle.importKey('spki', b64(signature.publicKey), { name: 'Ed25519' }, false, ['verify']);
       sigOk = await crypto.subtle.verify('Ed25519', key, b64(signature.value), new TextEncoder().encode(JSON.stringify(canon(unsigned))));
-      const keyId = hex(await crypto.subtle.digest('SHA-256', b64(signature.publicKey))).slice(0, 16);
+      const keyId = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(signature.publicKey))).slice(0, 16);
       add('signature', sigOk, sigOk ? 'ed25519, key ' + keyId : 'does not match the payload');
     } catch (e) {
       add('signature', false, 'unreadable: ' + e.message);
