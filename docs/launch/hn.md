@@ -12,7 +12,7 @@ whose headline number is invented is the one mistake this product cannot survive
    - `{{PERCENT}}` — share of the soul's measured text that ablation found inert,
    - `{{SCORE}}` — the baseline overall score,
    - `{{HASH}}` — the first 12 characters of the proof hash.
-4. Fresh clone → `node --test` → `npx agent-foundry --help` (after publishing).
+4. Fresh clone → `node --test` → `node bin/foundry.mjs --help` (npm publish pending; the clone path is the launch path).
 5. Copy `.foundry/demo/agents/mira` and `.foundry/demo/mira.proof.json` into `examples/demo/`
    and commit them, so the post's claim is reproducible in the repo.
 
@@ -71,9 +71,9 @@ Repo: https://github.com/AyhemKahriDev/agent-foundry (Apache-2.0)
 The three commands from the video:
 
 ```
-npx github:AyhemKahriDev/agent-foundry --help
-foundry import mira.card.json --into agents
-foundry ablate agents/mira --unit sentence --runs 3
+git clone https://github.com/AyhemKahriDev/agent-foundry && cd agent-foundry
+node bin/foundry.mjs import mira.card.json --into agents
+node bin/foundry.mjs ablate agents/mira --unit sentence --runs 3
 ```
 
 If someone sends you a proof, you do not have to trust them or run a model:

@@ -45,7 +45,7 @@ show that instead — "this agent is 100% load-bearing, and here is the interval
 | Order | Channel | Why it fits | What to post |
 |---|---|---|---|
 | 1 | Hacker News (Show HN) | Primitives get 800–1,400 points (Bun 1,431; MCP 872; AGENTS.md 837) | The demo, the commands, the offline verifier |
-| 2 | GitHub Trending | 48-hour star velocity follows a front-page HN post | Repo must be `npx`-able on launch day |
+| 2 | GitHub Trending | 48-hour star velocity follows a front-page HN post | Repo must be clone-and-run on launch day |
 | 3 | Claude Code / agent-skill marketplaces | Highest-intent surface; top plugins report ~1M installs | A skill that runs `foundry` on the current repo |
 | 4 | Template gallery (20 specs) | Templates remove the blank page (n8n: 7,754; Dify: creator centre) | Imported agents, each with a committed proof |
 | 5 | r/LocalLLaMA, r/ClaudeAI, r/n8n | Local-first tools bootstrap here | The artifact and the number, not an announcement |
@@ -77,7 +77,7 @@ Rules for the gallery:
 
 | Metric | Target | Why |
 |---|---|---|
-| Time from `npx` to a passing `verify` | < 60 s | The only onboarding metric that matters |
+| Time from clone to a passing `verify` | < 60 s | The only onboarding metric that matters |
 | Repeat use within 7 days (`eval`/`ablate` again) | ≥ 25% | A demo is not a product |
 | Imports from existing artifacts | ≥ 40% of all imports | Tests the compatibility thesis |
 | Proofs verified by someone other than the author | ≥ 10 in 90 days | The closest honest proxy for the network effect |
@@ -106,7 +106,7 @@ Rules for the gallery:
 ## 7. Launch-day checklist
 
 - [ ] `npm publish` from a clean checkout; `npm pack` has no `.data`, `.foundry`, or test fixtures.
-- [ ] Fresh clone → `node --test` green → `npx agent-foundry --help`.
+- [ ] Fresh clone → `node --test` green → `node bin/foundry.mjs --help`.
 - [ ] The demo agent and its proof committed in the repo, so the video is reproducible.
 - [ ] HN draft, first comment with the three commands, and a link to `docs/REVOLUTION.md`.
 - [ ] A pinned issue for "verify this proof yourself" with the exact command.
