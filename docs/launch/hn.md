@@ -82,6 +82,8 @@ If someone sends you a proof, you do not have to trust them or run a model:
 foundry verify their.proof.json --spec their-agent/
 ```
 
+No terminal? Drop the file at https://ayhemkahridev.github.io/agent-foundry/verify.html — it recomputes the hash and checks the Ed25519 signature in the browser.
+
 It recomputes the spec hash, every artifact hash, the probe set and the judge prompt hash, then
 checks the signature. Exit 0 means the file is internally consistent and describes those exact
 bytes; it does not mean the agent is good, and the badge says "verified", never "trusted".
