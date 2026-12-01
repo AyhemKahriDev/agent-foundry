@@ -180,7 +180,7 @@ if any byte of meaning changes and is copied into every target.
 
 | Target | Files | Notes |
 |---|---|---|
-| `hermes-preset` | `<name>.cordis.patch.yml` | Inserts one `hermess/hermes-agent-preset` row; persona takes `prefix` + `suffix` |
+| `hermes-preset` | `<name>.cordis.patch.yml` | Inserts one `opencode/hermes-agent-preset` row; persona takes `prefix` + `suffix` |
 | `letta-af` | `<name>.af` | Agent File JSON; tools are declared capabilities in `metadata.x_foundry`; `BRAIN.yaml` becomes a read-only `memory_policy` block |
 | `character-card-v2` | `<name>.card.json` | `chara_card_v2`; conscience becomes `post_history_instructions` |
 | `system-prompt` | `<name>.system.md`, `<name>.system.json` | Plain text plus a sidecar with sections and provenance |
@@ -199,6 +199,6 @@ Errors: `MANIFEST_VERSION`, `SOUL_IDENTITY`, `SOUL_IDENTITY_LONG`, `SOUL_VOICE`,
 
 Warnings: `MANIFEST_DIR_NAME`, `MANIFEST_TITLE`, `SOUL_BOUNDARIES`, `CONSCIENCE_UNKNOWN`,
 `BRAIN_PROMOTE_TO_SOUL`, `STEPS_MISMATCH`, `PERMISSION_CONFLICT`, `EVALS_MISSING`,
-`EVALS_NO_BOUNDARY`, `EVALS_NO_IDENTITY`, `CARD_NO_OPENER`, `HERMESS_NO_TOOLS`.
+`EVALS_NO_BOUNDARY`, `EVALS_NO_IDENTITY`, `CARD_NO_OPENER`, `OPENCODE_NO_TOOLS`.
 
 Infos: `MANIFEST_LICENSE`, `SOUL_TITLE`, `SOUL_EXTRA_SECTIONS`, `CONSCIENCE_PERMISSIVE`.

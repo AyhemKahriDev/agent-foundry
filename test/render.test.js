@@ -36,7 +36,7 @@ test('the Hermes patch is valid YAML with one preset row', () => {
   assert.equal(parsed.length, 1);
   const row = parsed[0].insert[0];
   assert.equal(row.id, 'preset-scout');
-  assert.equal(row.name, 'hermess/hermes-agent-preset');
+  assert.equal(row.name, 'opencode/hermes-agent-preset');
   assert.equal(row.config.id, 'scout');
   assert.equal(row.config.order, 40);
   const persona = row.config.plugins.find((plugin) => plugin.id === 'persona');

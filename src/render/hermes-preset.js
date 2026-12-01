@@ -2,7 +2,7 @@ import { stringifyYaml } from '../util/yaml.js';
 import { TOOL_CATALOG } from '../spec/load.js';
 import { splitPrompt, provenance, oneLine } from './shared.js';
 
-const REPO = 'hermess';
+const REPO = 'opencode';
 
 /** Behavior tool name → the Hermes row that provides it. */
 export const TOOL_ROWS = {

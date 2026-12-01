@@ -184,7 +184,7 @@ export function lintSpec(spec) {
     );
   }
   if (spec.targets.includes('hermes-preset') && !(behavior.tools.allow ?? []).length) {
-    warn('HERMESS_NO_TOOLS', 'hermes-preset with no tools: the agent can talk but not act');
+    warn('OPENCODE_NO_TOOLS', 'hermes-preset with no tools: the agent can talk but not act');
   }
 
   return { ok: errors.length === 0, errors, warnings, infos };

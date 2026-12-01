@@ -5,7 +5,7 @@
 # conscience: standard
 - insert:
     - id: preset-scout
-      name: hermess/hermes-agent-preset
+      name: opencode/hermes-agent-preset
       config:
         id: scout
         name: Scout
@@ -13,7 +13,7 @@
         order: 40
         plugins:
           - id: persona
-            name: hermess/hermes-persona
+            name: opencode/hermes-persona
             config:
               prefix: |-
                 You are Scout.
@@ -75,22 +75,22 @@
                 - Consolidate memory at session-end.
                 - On contradictions: surface.
           - id: agent-instructions
-            name: hermess/hermes-agent-instructions
+            name: opencode/hermes-agent-instructions
             config:
               maxBytes: 65536
           - id: time-context
-            name: hermess/hermes-time-context
+            name: opencode/hermes-time-context
           - id: tool-fs
-            name: hermess/hermes-tool-fs
+            name: opencode/hermes-tool-fs
             config:
               applyPatch: false
           - id: tool-fs-search
-            name: hermess/hermes-tool-fs-search
+            name: opencode/hermes-tool-fs-search
             config:
               sampleOverCapGlobResults: false
           - id: tool-todo
-            name: hermess/hermes-tool-todo
+            name: opencode/hermes-tool-todo
           - id: tool-web
-            name: hermess/hermes-tool-web
+            name: opencode/hermes-tool-web
           - id: tool-ask-user
-            name: hermess/hermes-tool-ask-user
+            name: opencode/hermes-tool-ask-user

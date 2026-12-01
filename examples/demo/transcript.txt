@@ -8,7 +8,7 @@ imported card → mira 0.1.0 (91a3bfd89e07b97ebd)  .foundry/demo/agents/mira
   ! 4 probe(s) were generated from the source's own rules, so removing a rule is measurable
   ! the card targets character-card-v2 cleanly; the preset target will be thin
   0 error(s) · 1 warning(s) · 2 info(s)
-  warn   HERMESS_NO_TOOLS  hermes-preset with no tools: the agent can talk but not act
+  warn   OPENCODE_NO_TOOLS  hermes-preset with no tools: the agent can talk but not act
 next: foundry eval .foundry/demo/agents/mira --dry-run
 
 == baseline ==

@@ -90,7 +90,7 @@ function lossyRender(spec, targets) {
         files: {
           'x.cordis.patch.yml': [
             '- insert:',
-            '    - name: hermess/hermes-agent-preset',
+            '    - name: opencode/hermes-agent-preset',
             '      config:',
             '        plugins:',
             '          - id: persona',
