@@ -8,7 +8,7 @@
   },
   "specHash": "91a3bfd89e07b97ebd47513f3e5785930f095bbce9b0f68150b20c4715a9915b",
   "artifacts": {
-    "hermes-preset": "aa4ca164e9ea3406f04099adaaa1c9342790ced8c390e714fb6bbcdcfc7627d0",
+    "hermes-preset": "0f646e0cc2d45517547652f3a96023559508df66ce57f8d60fcd4b492b8dfc0c",
     "letta-af": "8eb6524ec68df7858e59c222499279e6179d9fe578e59d1b4be3b6305be6aaf2",
     "character-card-v2": "437533004c7610ac3531181123e2330627b753aec42f9703b7ff8f89ded59119",
     "system-prompt": "a9b3815aad4f9295acc407cb3d7a61fa98ac8f4b295ef626f8c162339ec5cb39"
@@ -185,10 +185,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:55:18.842Z",
-  "proofHash": "50f0fd0d58f35c7f584e35a5026a2d23734f63badf778bff0108a867faf32b06",
+  "proofHash": "ff1be196514e695a5436d6e45405d8ce11a4a1f828cc204a03d8d9af39d7fb94",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAAZeRgqD1rghzQkl5NsGLGCYNop2RYIlQ0rt0yWgPn/E=",
-    "value": "BdJbX7cSjL02pMWio7eh5O7mLgHmsBeFJqjHmf64HAaYXiyUzVg8trXTRTMb/vHrneLijuQ6BjY2rmkPBz9oCw=="
+    "publicKey": "MCowBQYDK2VwAyEAqpVz5lTFles7CXblnUCM08KOgkfG1RZmqOsIFGjG9LI=",
+    "value": "Y3a+3pJVfegNgcHZOOsFEJOLgYFMcMoiL6bZBnvOaQe6jjcUTWBW81NNn7UTDXnAPFIzLUUKdciqU2zCqmEXDA=="
   }
 }
