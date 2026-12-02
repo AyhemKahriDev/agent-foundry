@@ -8,7 +8,7 @@ tags:
   - imported
   - source:soul
 targets:
-  - hermes-preset
+  - dsh-preset
   - letta-af
   - character-card-v2
   - system-prompt

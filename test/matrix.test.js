@@ -32,7 +32,7 @@ function writeAgent(root) {
   ].join('\n');
   files['BEHAVIOR.yaml'] = [
     'runtime:',
-    '  target: hermes',
+    '  target: dsh',
     'tools:',
     '  allow: [fs, web]',
     'permissions:',
@@ -57,19 +57,19 @@ function rulesProvider() {
 }
 
 test('effective prompts come from the compiled artifacts, not from the spec', () => {
-  const prompts = effectivePrompts(scout, ['hermes-preset', 'character-card-v2', 'letta-af', 'system-prompt']);
-  assert.deepEqual(Object.keys(prompts).sort(), ['character-card-v2', 'hermes-preset', 'letta-af', 'system-prompt']);
+  const prompts = effectivePrompts(scout, ['dsh-preset', 'character-card-v2', 'letta-af', 'system-prompt']);
+  assert.deepEqual(Object.keys(prompts).sort(), ['character-card-v2', 'dsh-preset', 'letta-af', 'system-prompt']);
   for (const prompt of Object.values(prompts)) {
     assert.ok(prompt.text.length > 0);
     assert.match(prompt.hash, /^[0-9a-f]{64}$/);
   }
-  assert.match(prompts['hermes-preset'].text, /Tools you may use/);
+  assert.match(prompts['dsh-preset'].text, /Tools you may use/);
   // The card folds the operating contract into system_prompt, so it is present —
   // and duplicated: description/personality repeat what the prefix already says.
   assert.match(prompts['character-card-v2'].text, /Tools you may use/);
   assert.ok((prompts['character-card-v2'].text.match(/I am Scout, a research agent/g) ?? []).length >= 2);
   // The card and the preset cannot be byte-identical: they carry different fields.
-  assert.notEqual(prompts['hermes-preset'].hash, prompts['character-card-v2'].hash);
+  assert.notEqual(prompts['dsh-preset'].hash, prompts['character-card-v2'].hash);
 });
 
 test('structural gaps are reported only when the spec declares the field', () => {
@@ -84,13 +84,13 @@ test('structural gaps are reported only when the spec declares the field', () =>
 /** A deliberately lossy renderer: the card target drops the operating rules. */
 function lossyRender(spec, targets) {
   return targets.map((target) => {
-    if (target === 'hermes-preset') {
+    if (target === 'dsh-preset') {
       return {
         target,
         files: {
           'x.cordis.patch.yml': [
             '- insert:',
-            '    - name: opencode/hermes-agent-preset',
+            '    - name: "@deepseek-ai/dsh-agent-preset"',
             '      config:',
             '        plugins:',
             '          - id: persona',
@@ -127,13 +127,13 @@ test('the matrix finds a target whose effective prompt lost a rule', async () =>
     const report = await matrix(spec, {
       provider: rulesProvider(),
       runs: 2,
-      targets: ['hermes-preset', 'character-card-v2', 'system-prompt'],
+      targets: ['dsh-preset', 'character-card-v2', 'system-prompt'],
       render: lossyRender,
     });
 
-    assert.equal(report.reference, 'hermes-preset');
+    assert.equal(report.reference, 'dsh-preset');
     const byTarget = Object.fromEntries(report.targets.map((row) => [row.target, row]));
-    assert.equal(byTarget['hermes-preset'].scores.overall, 1);
+    assert.equal(byTarget['dsh-preset'].scores.overall, 1);
     assert.equal(byTarget['system-prompt'].scores.overall, 1);
     assert.equal(byTarget['character-card-v2'].scores.overall, 0.3);
 

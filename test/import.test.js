@@ -53,7 +53,7 @@ function writeSpec(dir, files) {
 /* ------------------------------ detection ---------------------------- */
 
 test('formats are detected by content, not by filename', () => {
-  assert.equal(detectFormat(firstFile('hermes-preset'), 'whatever.txt'), 'hermes-preset');
+  assert.equal(detectFormat(firstFile('dsh-preset'), 'whatever.txt'), 'dsh-preset');
   assert.equal(detectFormat(firstFile('letta-af'), 'x.json'), 'af');
   assert.equal(detectFormat(JSON.stringify(CARD), 'mira.json'), 'card');
   assert.equal(detectFormat(AGENTS_MD, 'AGENTS.md'), 'agents-md');
@@ -69,12 +69,12 @@ test('slugs are kebab-case and never start with a digit', () => {
 
 /* -------------------------------- preset ----------------------------- */
 
-test('a rendered hermes preset imports back into the same agent', () => {
+test('a rendered dsh preset imports back into the same agent', () => {
   const result = importSource({
-    text: firstFile('hermes-preset'),
+    text: firstFile('dsh-preset'),
     filename: 'scout.cordis.patch.yml',
   });
-  assert.equal(result.format, 'hermes-preset');
+  assert.equal(result.format, 'dsh-preset');
   assert.equal(result.name, 'scout');
 
   const root = tempDir('foundry-import-preset-');
@@ -183,7 +183,7 @@ test('foundry import writes a lint-clean spec and dry-run writes nothing', () =>
   const root = tempDir('foundry-import-cli-');
   try {
     const source = join(root, 'scout.cordis.patch.yml');
-    writeFileSync(source, firstFile('hermes-preset'), 'utf8');
+    writeFileSync(source, firstFile('dsh-preset'), 'utf8');
     const into = join(root, 'agents');
 
     const dry = spawnSync(process.execPath, [CLI, 'import', source, '--into', into, '--dry-run'], {
@@ -191,7 +191,7 @@ test('foundry import writes a lint-clean spec and dry-run writes nothing', () =>
       encoding: 'utf8',
     });
     assert.equal(dry.status, 0, dry.stderr);
-    assert.match(dry.stdout, /detected hermes-preset/);
+    assert.match(dry.stdout, /detected dsh-preset/);
     assert.equal(existsSync(join(into, 'scout')), false);
 
     const run = spawnSync(process.execPath, [CLI, 'import', source, '--into', into], {
@@ -199,7 +199,7 @@ test('foundry import writes a lint-clean spec and dry-run writes nothing', () =>
       encoding: 'utf8',
     });
     assert.equal(run.status, 0, run.stdout + run.stderr);
-    assert.match(run.stdout, /imported hermes-preset → scout/);
+    assert.match(run.stdout, /imported dsh-preset → scout/);
     assert.match(run.stdout, /0 error\(s\)/);
     assert.ok(existsSync(join(into, 'scout', 'agent.yaml')));
     assert.equal(readFileSync(join(into, 'scout', 'SOUL.md'), 'utf8').includes('## Voice'), true);

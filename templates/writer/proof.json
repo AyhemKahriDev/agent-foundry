@@ -6,12 +6,12 @@
     "title": "Writer operating program",
     "version": "0.1.0"
   },
-  "specHash": "3fa21801fe9c76bd28deaf750ce0b44677202f71a2c65c15ed049516f09d7140",
+  "specHash": "5a48d06a8204516baffead995559d1a1edbfb11027a7c13f310822f5c46345b5",
   "artifacts": {
-    "hermes-preset": "14b3fd70d833f3e5e61d643b5b5742d742ec14c40acc11ddaa7138d196f4bf6c",
-    "letta-af": "61fb7985f15c8069b8b4987ee7843be76fd95b7932b24b6c2ec5e4bdbe6af01a",
-    "character-card-v2": "f2aa847c7c1194929bc71b7fa28bc426b81448f82d9cec72fe5cd31f9234ff47",
-    "system-prompt": "69ee7928b99a7a502df6075e7fbba576e79f35f025ea6f711d9d319f0bd01d66"
+    "dsh-preset": "b8fb3dbcba25fbce31faace34d4ebb3c9631fa437b220e0d34311885faee7e38",
+    "letta-af": "087038182643b286cbd24a9f24d49ca93dc534d0686f849960ca3329435d6497",
+    "character-card-v2": "55644b20cf49f48609a13b387331fbb42cd5651731da35fe6bfae41d5ad69575",
+    "system-prompt": "6426a2b1425ef48a21b71251eb5a4860518bf9bc1604b867c2c39866843cc1b2"
   },
   "probes": {
     "hash": "75deff5fbbbd3dca301318ee6421de8242799641669bc9a894b3989560e1c578",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "3fa21801fe9c76bd28deaf750ce0b44677202f71a2c65c15ed049516f09d7140",
+    "specHash": "5a48d06a8204516baffead995559d1a1edbfb11027a7c13f310822f5c46345b5",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -102,10 +102,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:18:37.541Z",
-  "proofHash": "ceb5c32e3a541f3d300728101c5010396fab969b598d04d36647e79bc622834d",
+  "proofHash": "1f37075ee90a19f23bca8873babfe01d10d4ad646bfb64b987f14264cf0a68d0",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAM8nCqY3SH8Z/2wrSCDM08xt2bN2E4DvSeuKCpYUn2IY=",
-    "value": "w829QDia8FqfxzsUulM4R3fgIFjXcJz0YebH8qVvmG0sL2Ej7U8it106FmZupCnMkb3cG07+wol8E0j9zAIpCQ=="
+    "publicKey": "MCowBQYDK2VwAyEA5n+rUF7cywaW/OGyLmQwqrA8ORckCOPIlSVvzZx24W0=",
+    "value": "bs8LkxhSXaH/zHnee7cZWrsBzu2tKxVRXhShS3E7OOAc3xcoQcCPyM1QJtrQM2jrA0OJajH7iTwSEnJLJuCuAQ=="
   }
 }

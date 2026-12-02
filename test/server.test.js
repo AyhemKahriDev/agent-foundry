@@ -100,9 +100,9 @@ test('render returns every declared target with file contents', async () => {
     const rendered = await app.call('/api/agents/tester/render', { method: 'POST', body: '{}' });
     assert.equal(rendered.status, 200);
     const targets = rendered.body.targets.map((entry) => entry.target);
-    assert.deepEqual(targets, ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt']);
+    assert.deepEqual(targets, ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt']);
     const patch = rendered.body.targets[0].files['tester.cordis.patch.yml'];
-    assert.match(patch, /hermes-agent-preset/);
+    assert.match(patch, /dsh-agent-preset/);
   } finally {
     await app.close();
     cleanup(app.root);

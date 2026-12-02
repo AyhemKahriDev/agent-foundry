@@ -55,7 +55,7 @@ test('a proof carries the artefact hashes, the judge, the harness and the run', 
   assert.equal(proof.specHash, spec.hash);
   assert.deepEqual(Object.keys(proof.artifacts).sort(), [
     'character-card-v2',
-    'hermes-preset',
+    'dsh-preset',
     'letta-af',
     'system-prompt',
   ]);

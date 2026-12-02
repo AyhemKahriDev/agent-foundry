@@ -23,7 +23,7 @@
           "additionalProperties": true,
           "properties": {
             "provider": {
-              "enum": ["none", "hermes-storage", "agent-range", "mem0", "cognee", "graphiti"],
+              "enum": ["none", "dsh-storage", "agent-range", "mem0", "cognee", "graphiti"],
               "default": "none"
             },
             "retentionDays": { "type": "integer", "minimum": 0, "default": 90 },

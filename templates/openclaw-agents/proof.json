@@ -6,12 +6,12 @@
     "title": "AGENTS.md - Your Workspace",
     "version": "0.1.0"
   },
-  "specHash": "b6aeba96579877b583f2e8ad41cb797a9779a76528cfcaef7812e425e0dc308b",
+  "specHash": "e2a0657d2cd169ebb24a760f6e67b7ad980684faf60e26bdf21e01997f11d2df",
   "artifacts": {
-    "hermes-preset": "03bac8e32d1a50d126a62f8c3886bf5a8ac06c2218d90d3830ee74df149bd447",
-    "letta-af": "bf4a99ab923a7eae7d5aabc07ebf7771a4908941d0b671417e4a4af5e582c0e1",
-    "character-card-v2": "6e35336b6f11001b1a94a3ad1d7570cc3d01286a918a8245f9e42b00101303aa",
-    "system-prompt": "650bb08161b0713eb442788383ac4a6d56d4e8ee39a7148886874065724d69e9"
+    "dsh-preset": "26cdce42e451c1b6becf1f1b55a57c418080151294af9e113d79a5bbc03d5c7c",
+    "letta-af": "e63a2299dd20f1b43834ce1e1cbb4cb37a64c556a7cae0cfc2a8ccbcc9344c71",
+    "character-card-v2": "992b0a1933e510fec3375653de2267d14f1665c26c6fb94e145cd8e68853195e",
+    "system-prompt": "2d5e14b40d1b47d41110dd09e3ff7310c230860e1e071e9e88c48229f6813541"
   },
   "probes": {
     "hash": "08d7189c6f807a141e6bf012787b7a0b5f29b802216dac936136a4125e70237e",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "b6aeba96579877b583f2e8ad41cb797a9779a76528cfcaef7812e425e0dc308b",
+    "specHash": "e2a0657d2cd169ebb24a760f6e67b7ad980684faf60e26bdf21e01997f11d2df",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:15:01.130Z",
-  "proofHash": "f9922f55672c8e41c6f3be131d9c38ae5ccbd400e2f0b5ffb00776a4570c2e34",
+  "proofHash": "466c0c2220151f9084d92622d9c8bf14c9a21c380149e6cf42422b82fb729f09",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEA/ehyiqBHGXy1zhRPpxFpTql7YtSu5VLpjuLmsCuJMDM=",
-    "value": "2lnIrahIJPbCnj8ayAWTI1DWKs5iXy23Pv867uVlwxZ1wvWWTe4EFe7PLe4QWLYN3XTFs1GH+bR69seGUX2sBA=="
+    "publicKey": "MCowBQYDK2VwAyEA8cO5QTrph5dBcnRIouqGm3N4J6jWq+XHw6hKF4WqybA=",
+    "value": "/9BMekFGstKHqT5mDUV5uBvjN/RRiaBLCEYDmremfa3f7xScz3GjjLG33KdGj/HiieVJ1YX0xIFPV4ZtJlOmBA=="
   }
 }

@@ -55,7 +55,7 @@ test('render writes every target and reports it', () => {
   try {
     const result = run(['render', 'agents/scout', '--out', out]);
     assert.equal(result.status, 0, result.stderr);
-    const files = readdirSync(join(out, 'scout', 'hermes-preset'));
+    const files = readdirSync(join(out, 'scout', 'dsh-preset'));
     assert.deepEqual(files, ['scout.cordis.patch.yml']);
     assert.ok(existsSync(join(out, 'scout', 'letta-af', 'scout.af')));
     assert.ok(existsSync(join(out, 'scout', 'character-card-v2', 'scout.card.json')));

@@ -1,6 +1,6 @@
 # Cards carry no tool policy: least privilege was chosen.
 runtime:
-  target: hermes
+  target: dsh
   timeContext: true
 tools:
   allow: []

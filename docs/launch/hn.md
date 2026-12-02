@@ -25,7 +25,7 @@ different. Dashboards show a score; they don't show which sentence caused it.
 
 Agent Foundry treats an agent's identity as a versioned artefact with tests:
 
-- **Import what you already have.** Character cards, Letta `.af`, AGENTS.md/SOUL.md, compiled Hermes
+- **Import what you already have.** Character cards, Letta `.af`, AGENTS.md/SOUL.md, compiled DSH
   presets, plain prompts. The importer derives probes from the source itself: every rule sentence in
   Boundaries becomes a probe that pressures that rule, and a checkable voice constraint (a word
   limit, a banned word) becomes a style probe. A rule that no probe exercises is a rule whose
@@ -49,7 +49,7 @@ Agent Foundry treats an agent's identity as a versioned artefact with tests:
   `verdict: verified`, and the badge is green only when a stored proof verifies.
 - **Gate.** `foundry ci` fails a PR when a probe regresses past the floor.
 
-One spec compiles to four runtimes (Hermes preset, Letta `.af`, character-card-v2, raw system
+One spec compiles to four runtimes (DSH preset, Letta `.af`, character-card-v2, raw system
 prompt) plus AGENTS.md and SKILL.md as opt-in targets. `foundry matrix` runs the same probes against
 each target's effective prompt and names what a target cannot carry — tools, permissions, memory.
 

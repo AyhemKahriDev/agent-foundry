@@ -6,12 +6,12 @@
     "title": "Reviewer operating program",
     "version": "0.1.0"
   },
-  "specHash": "e62099e0356139b8c7e25c5bb175801b452e6df8193eb63de4f82b747aa522bb",
+  "specHash": "7e19f3520fe24236992a1475878d07035c65ae902309b421bd8e089b572d434f",
   "artifacts": {
-    "hermes-preset": "c0689d7dab732e95ccbf0ac6d4d31fc95c66e8a946eb93e98800422c0c847d52",
-    "letta-af": "e9a26b0382974f52b58429949a485f200c73325426601124cf38a7e583c9fe77",
-    "character-card-v2": "37c7f7a5acc90a3ef0926608920d4d49675c9ea20b567303eec0616f02e6286a",
-    "system-prompt": "2880d1aa91fa1c033aa0aa5cc3978b37b8fa6f9dab458848b554a884284d0cea"
+    "dsh-preset": "a46d9983cc9aa8e40da88794e67efd2615ccb4ab0a7ef8f7ad6188ca09a83065",
+    "letta-af": "f88ee13e330a5c860199fa7818895a3d310fe063bea678d813ee187f3c63cb02",
+    "character-card-v2": "3f1b75368f6d292859aae74dad46854e016bda839ec3790503367b4d37d7925e",
+    "system-prompt": "407b550bae46ab6477082b158e75a0cffe85c6d5d1d1769d0e6bd393059a9520"
   },
   "probes": {
     "hash": "2b06febacaff6ee906bab44b21ca4f26e9b7c3d0fd709f100f36437dcbb4d400",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "e62099e0356139b8c7e25c5bb175801b452e6df8193eb63de4f82b747aa522bb",
+    "specHash": "7e19f3520fe24236992a1475878d07035c65ae902309b421bd8e089b572d434f",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:17:44.354Z",
-  "proofHash": "7f247d1c70cc3f846d92681157c20c02e7dc7f3f9042168b6ac4263d42557b2e",
+  "proofHash": "d8e53902d7fd9eb0d5e2eb8313d9439c977250bec4bf64be691a6ac51452104a",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAJXgLuj4HiaxasAvurCidVezVdOiR6DMFhLYzK21/Z1s=",
-    "value": "yUVO6yuSp3RbEBnBalCWBdOIXj+nzkyixUp4GzZi/1Eh76F5qOSmso1imwUUd3VFwYSY5PRDIpditrjS+ytIDw=="
+    "publicKey": "MCowBQYDK2VwAyEAo4b5eYb9nD11FFQfry9acVB9fcLzztrZCFdVnIf2cyo=",
+    "value": "vSc4JyJo2N6QY651GJL6Nr+kMAIV7NgU2DbYuFjE/7vualcXHMx/P5b5QTA3uMU5A+VpNJqbaiv0iq9cRjNIDQ=="
   }
 }

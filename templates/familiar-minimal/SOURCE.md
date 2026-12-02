@@ -12,4 +12,4 @@
 ## Structural gaps (reported by the linter, not hand-written)
 
 - `CARD_NO_OPENER` — character-card-v2 target without "## Openers / ### First message"; the card opens empty
-- `OPENCODE_NO_TOOLS` — hermes-preset with no tools: the agent can talk but not act
+- `DSH_NO_TOOLS` — dsh-preset with no tools: the agent can talk but not act

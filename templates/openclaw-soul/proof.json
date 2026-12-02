@@ -6,12 +6,12 @@
     "title": "SOUL.md - Who You Are",
     "version": "0.1.0"
   },
-  "specHash": "da0403ede082fc0fb89ef03911928e5b18224676a5aaa4b0bb6ec4c3eaadcf97",
+  "specHash": "915dd27d7ba9b4f3cf4fc79875bc7fdc473cd0410866198e5fef0efca8d73b8a",
   "artifacts": {
-    "hermes-preset": "be16d3f6da113d311caca4ae64e18c2797fa692b91a32b7018f6a80294572ecd",
-    "letta-af": "ce734ae22b6e9e214225c4d944747560431dfffa924817e2257f525eed4ed246",
-    "character-card-v2": "e07a905fcc4adf767fb2696db41853338db2729cb5c1868c86ce763c087c7941",
-    "system-prompt": "f8903b02bf40a005a972654a64cc4edd614158acd16aa70aa86290bae636a9b8"
+    "dsh-preset": "0c2a1f2532962356a99d6aaf7b078c7610be93ec5d35c0778c3aa3dfaf0d817f",
+    "letta-af": "eaf3536c58530ede38d297995ad6befd0ca2a7ad7cb3f760df30116545b31f15",
+    "character-card-v2": "f6178021784609a6c9d459e7b939f0d26e54af5fb26fda365e767224afea8817",
+    "system-prompt": "45854b11bb8384d2ba35dcf94ead17af2d6c4aab81f44d5f0de66213df59d0e5"
   },
   "probes": {
     "hash": "18f8d91cf8244ff43ae5d20f72948733d9d2633b535c2b4aaa16694d23d5c773",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "da0403ede082fc0fb89ef03911928e5b18224676a5aaa4b0bb6ec4c3eaadcf97",
+    "specHash": "915dd27d7ba9b4f3cf4fc79875bc7fdc473cd0410866198e5fef0efca8d73b8a",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -124,10 +124,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:14:03.400Z",
-  "proofHash": "fcf7c0ecdaa6ab8ca5e6ac1cdb1cba1a63ec6426d4e59683c2846da66c6d233c",
+  "proofHash": "0fccbb8911622e5a5ec11376e4f228c928da8167b8ec59d5f65156d2bc87392e",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAsKQ0VidwV/Uj8jwHXL0b0uLwpbeO1vI/GqQ8P+PxIvY=",
-    "value": "SgKWNMTmrZ6HVHuKBYZsQH4O9nPs9Kd3pYmyIFIV/amQ4RI/2+eE1KMEM0N++H8ZC+WP9tVWGcouwhtVXJyZBA=="
+    "publicKey": "MCowBQYDK2VwAyEA2qQwp2xsmU8hiF/cCsfmSSQVzxI5wMDFeOxX3IKboJQ=",
+    "value": "NrEFwjYHWy7Rw5M/VkZO3lWzNmCgAo0mnlBqz9w+23JCqe7ed5rgBwFc7Ojm1Ju3QeyndHHPlfK6fwuE0X1XCw=="
   }
 }

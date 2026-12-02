@@ -56,7 +56,7 @@ export function structuralGaps(spec, target) {
     if (tools.length) gaps.push('tools (declared capabilities, bound by the deployment)');
     if (permissions.shell && permissions.shell !== 'ask') gaps.push('permission policy');
   }
-  if (target === 'hermes-preset') {
+  if (target === 'dsh-preset') {
     if (permissions.shell === 'never' || permissions.fileWrite === 'none') gaps.push('permissions (session-level, not in the preset row)');
   }
   if (target === 'system-prompt') {
@@ -82,7 +82,7 @@ export function effectivePrompts(spec, targets = spec.targets, { render = render
   for (const result of render(spec, targets)) {
     const files = Object.keys(result.files);
     let text;
-    if (result.target === 'hermes-preset') {
+    if (result.target === 'dsh-preset') {
       text = presetPrompt(Object.values(result.files)[0]);
     } else if (result.target === 'letta-af') {
       const doc = JSON.parse(Object.values(result.files)[0]);
@@ -150,7 +150,7 @@ export async function matrix(spec, options = {}) {
     });
   }
 
-  const reference = rows.find((row) => row.target === 'hermes-preset')?.target ?? rows[0]?.target ?? null;
+  const reference = rows.find((row) => row.target === 'dsh-preset')?.target ?? rows[0]?.target ?? null;
   const baseline = rows.find((row) => row.target === reference);
   const beforeById = new Map((baseline?.probes ?? []).map((probe) => [probe.id, probe.mean]));
 

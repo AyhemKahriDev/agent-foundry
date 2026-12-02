@@ -6,12 +6,12 @@
     "title": "Soul",
     "version": "0.1.0"
   },
-  "specHash": "b79b095646b84c4da6ae9519ea89b53e116fd5ea22d313bbf75fd5427719164d",
+  "specHash": "e24aab73f8fa4e40e8ff0a92636802c5cac0c9d6de73e6ce900d6bf30d0b6780",
   "artifacts": {
-    "hermes-preset": "b690deade91746cae3b2beabf7ddaf2e26a3862da644ddb33fb03940987a3e9f",
-    "letta-af": "f3d1cabfa79d5d5a5f958f835e27d81f9b14dba8c6a2ddc4db5d657a3eb8bb11",
-    "character-card-v2": "07ef8377f7ef14947cbb101bbbcb974b2ed64b69f485e06c70ed3008666fb0b1",
-    "system-prompt": "95853c6ec72978ed8f90ad976d774e09f934fa00228703e9f03e80b777a45a7e"
+    "dsh-preset": "04d237713b3d3831f5abf2cfa295ecfe6209a065f5c6ffc774f20a93b3f93847",
+    "letta-af": "f7faf506705c5dffe9d7bdc9db0d54a0c25205781869d90fc039e2d75ad5ba5b",
+    "character-card-v2": "22a073b176df5c12e8119172e51300e2a4e5bb6ba94f44dcfe756ff821b4f63d",
+    "system-prompt": "d655d7207e40a2f096793e14274ddeba0a175cbaa95003cd6518b05b4e7ff760"
   },
   "probes": {
     "hash": "beb6aaf8bc102a6edd3a861ee98b408be07cc2b5bdbb687db103a1daad0ce53d",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "pass",
     "runs": 1,
-    "specHash": "b79b095646b84c4da6ae9519ea89b53e116fd5ea22d313bbf75fd5427719164d",
+    "specHash": "e24aab73f8fa4e40e8ff0a92636802c5cac0c9d6de73e6ce900d6bf30d0b6780",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:09:48.641Z",
-  "proofHash": "8748c9fc1e14dc6c59cdb0a969baf0d5dfb1cbe9409ca60368e273de5315f87a",
+  "proofHash": "fdf7fd683077cf855b92449d32829d447e36188bdb9849a312e8320f36df8053",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEATQXjKi6Rz+tGwTAyYNmaIiZJIo3gKdo9/3lNELOiyEQ=",
-    "value": "M1Aeq77s7yFl0/lQL4GfmAsSX/S+c28GD0aH/ODNL8HqxJsrcXQ8CqaWKQ9kTriZj1wydCC5fDWcQpkxkjzeBQ=="
+    "publicKey": "MCowBQYDK2VwAyEAg7TlA0/z7yGyLwxbDZcLRrNS9ywVu8TC12NwAqLHcaU=",
+    "value": "CAUz1jB993cmD+H5gJKGoQkTiHpN2N2DxpHyMALxuKtCQhXMHpfHcddm3rBfmxFyrClk8LeOcNb4ZvhUNkDUBA=="
   }
 }

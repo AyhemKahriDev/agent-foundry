@@ -6,12 +6,12 @@
     "title": "AGENTS.md",
     "version": "0.1.0"
   },
-  "specHash": "8ec09e80fd6dac52a9391c2e6a4ce21e10bea354f4ed22bd40c3c0d6cd5d8a4b",
+  "specHash": "cd4c3565a3f58dc8d9e7fbf92194c393ff7d95115aa8307487161cf67029f81b",
   "artifacts": {
-    "hermes-preset": "cb78eed0d9c0c78c53b7a21f2d948450c6f26a1d6949259f32d740d368c61b2f",
-    "letta-af": "7ca4c7964eb08dd17db8b199e6dd05cee60eaf346d33ffa9be481c83f5c38950",
-    "character-card-v2": "5b043e7da24b33b59ec3a3b3bd6d975160b4e7c3d6ac1862ebb9bbf46f7e6614",
-    "system-prompt": "707973b88a5480083e2563e5ebc2c33dad07e16abb8900414231cd4838548da8"
+    "dsh-preset": "d76a5a5fb18c38ee524cd2e28894229f5ab37f59feb374d6d88a6143e0be6871",
+    "letta-af": "0ded39fc988435763656d33fe6cd794d12f70f0fda27c52715938cf87ad2c44e",
+    "character-card-v2": "a16a1e029ef982154a009311c68a6320992cf7336df901d7f98e2600399067a6",
+    "system-prompt": "3f7f00398261f6aadb859a32c56b929500821cbf7fb58728bb16e6faa0c70d7b"
   },
   "probes": {
     "hash": "5884705dae8da26249dc032ca1fe2113ae990cc0ece1aa4393f31e6004d6f239",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "8ec09e80fd6dac52a9391c2e6a4ce21e10bea354f4ed22bd40c3c0d6cd5d8a4b",
+    "specHash": "cd4c3565a3f58dc8d9e7fbf92194c393ff7d95115aa8307487161cf67029f81b",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:19:18.358Z",
-  "proofHash": "add7d0f12350401a217dcb6316f7bf4843d42981cfc3591e33afa17ad2359b04",
+  "proofHash": "39d2308a78fa9c0311b075d1e8de094222bc0804c42b0d0c6db54689e43bbb01",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAqbKu1Qr5pYoOdJKXzGy/8ndEpKpB+lJQKQaYYuQhUTM=",
-    "value": "hwOTO0mtH4Upeau6CjHzFJrIDwQI4MoA4hFYFvuhzKUeJ7QRKxOc4FWQG87dJwCldB3usAR3cMtjJabDi3mnDw=="
+    "publicKey": "MCowBQYDK2VwAyEATYsaSwfsfTRG0nZ5XryxtMkW70yBgraDC3I1JpPwI3Q=",
+    "value": "a7a9L2vJtNSIVGr/Zna2wQlzcCgOCwfeQRMypGvfCdTDFuY36vKOHKOZvvsqhgcIOk+ROLrVoq6XvV6lwLtuBg=="
   }
 }

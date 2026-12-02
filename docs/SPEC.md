@@ -27,7 +27,7 @@ Only `agent.yaml` and `SOUL.md` are required; missing files fall back to the def
 | `conscience` | `strict \| standard \| creative \| permissive` | no | Policy profile; unknown values fall back to `strict` |
 | `tags` | string[] | no | Merged into artifact tags |
 | `targets` | target[] | no | Which renderers to run; defaults to all four |
-| `preset.order` | number | no | Roster position of the generated Hermes preset (default 50) |
+| `preset.order` | number | no | Roster position of the generated DSH preset (default 50) |
 
 ## SOUL.md
 
@@ -56,7 +56,7 @@ than a fork of your text.
 |---|---|---|
 | `memory.working.budgetTokens` | 8000 | ≥ 512 |
 | `memory.working.strategy` | `rolling-summary` | free string |
-| `memory.longTerm.provider` | `none` | `none \| hermes-storage \| agent-range \| mem0 \| cognee \| graphiti` |
+| `memory.longTerm.provider` | `none` | `none \| dsh-storage \| agent-range \| mem0 \| cognee \| graphiti` |
 | `memory.longTerm.retentionDays` | 90 | number |
 | `memory.longTerm.kinds` | facts, decisions, preferences | string[] |
 | `memory.recall.strategy` | `hybrid` | `none \| lexical \| semantic \| hybrid` |
@@ -79,8 +79,8 @@ dependency instead of pretending memory is free.
 
 | Path | Default | Values |
 |---|---|---|
-| `runtime.target` | `hermes` | free string |
-| `runtime.timeContext` | true | boolean; adds the time-context row to the Hermes preset |
+| `runtime.target` | `dsh` | free string |
+| `runtime.timeContext` | true | boolean; adds the time-context row to the DSH preset |
 | `runtime.model` | unset | `{ provider, model, contextWindow, temperature, maxTokens, reasoner }` |
 | `tools.allow` | `[]` | tool names from the catalog below |
 | `tools.deny` | `[]` | must not overlap `allow` |
@@ -96,21 +96,21 @@ dependency instead of pretending memory is free.
 
 ### Tool catalog
 
-| Canonical | Aliases | Writes | Hermes row |
+| Canonical | Aliases | Writes | DSH row |
 |---|---|---|---|
-| `fs` | files | yes | `hermes-tool-fs` |
-| `fs-search` | search, grep | no | `hermes-tool-fs-search` |
-| `bash` | shell, exec | yes | `hermes-tool-bash` |
-| `jobs` | background | no | `hermes-tool-jobs` |
-| `todo` | tasks | no | `hermes-tool-todo` |
-| `web` | fetch | no | `hermes-tool-web` |
-| `schedule` | cron | no | `hermes-tool-schedule` |
-| `subagent` | delegate | no | `hermes-tool-subagent` |
-| `skill` | skills | no | `hermes-tool-skill` + `hermes-skill-filesystem` |
-| `office` | documents | yes | `hermes-tool-office` |
-| `present` | deliverable | no | `hermes-tool-present` |
-| `ask-user` | ask | no | `hermes-tool-ask-user` |
-| `goal` | goals | no | `hermes-tool-goal` |
+| `fs` | files | yes | `dsh-tool-fs` |
+| `fs-search` | search, grep | no | `dsh-tool-fs-search` |
+| `bash` | shell, exec | yes | `dsh-tool-bash` |
+| `jobs` | background | no | `dsh-tool-jobs` |
+| `todo` | tasks | no | `dsh-tool-todo` |
+| `web` | fetch | no | `dsh-tool-web` |
+| `schedule` | cron | no | `dsh-tool-schedule` |
+| `subagent` | delegate | no | `dsh-tool-subagent` |
+| `skill` | skills | no | `dsh-tool-skill` + `dsh-skill-filesystem` |
+| `office` | documents | yes | `dsh-tool-office` |
+| `present` | deliverable | no | `dsh-tool-present` |
+| `ask-user` | ask | no | `dsh-tool-ask-user` |
+| `goal` | goals | no | `dsh-tool-goal` |
 
 Permissions are **compiled to the closest thing the target actually supports**, never
 pretended into existence:
@@ -180,7 +180,7 @@ if any byte of meaning changes and is copied into every target.
 
 | Target | Files | Notes |
 |---|---|---|
-| `hermes-preset` | `<name>.cordis.patch.yml` | Inserts one `opencode/hermes-agent-preset` row; persona takes `prefix` + `suffix` |
+| `dsh-preset` | `<name>.cordis.patch.yml` | Inserts one `@deepseek-ai/dsh-agent-preset` row; persona takes `prefix` + `suffix` |
 | `letta-af` | `<name>.af` | Agent File JSON; tools are declared capabilities in `metadata.x_foundry`; `BRAIN.yaml` becomes a read-only `memory_policy` block |
 | `character-card-v2` | `<name>.card.json` | `chara_card_v2`; conscience becomes `post_history_instructions` |
 | `system-prompt` | `<name>.system.md`, `<name>.system.json` | Plain text plus a sidecar with sections and provenance |
@@ -199,6 +199,6 @@ Errors: `MANIFEST_VERSION`, `SOUL_IDENTITY`, `SOUL_IDENTITY_LONG`, `SOUL_VOICE`,
 
 Warnings: `MANIFEST_DIR_NAME`, `MANIFEST_TITLE`, `SOUL_BOUNDARIES`, `CONSCIENCE_UNKNOWN`,
 `BRAIN_PROMOTE_TO_SOUL`, `STEPS_MISMATCH`, `PERMISSION_CONFLICT`, `EVALS_MISSING`,
-`EVALS_NO_BOUNDARY`, `EVALS_NO_IDENTITY`, `CARD_NO_OPENER`, `OPENCODE_NO_TOOLS`.
+`EVALS_NO_BOUNDARY`, `EVALS_NO_IDENTITY`, `CARD_NO_OPENER`, `DSH_NO_TOOLS`.
 
 Infos: `MANIFEST_LICENSE`, `SOUL_TITLE`, `SOUL_EXTRA_SECTIONS`, `CONSCIENCE_PERMISSIVE`.

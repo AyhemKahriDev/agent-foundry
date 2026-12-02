@@ -1,6 +1,6 @@
 # Review these limits against what the source actually allowed.
 runtime:
-  target: hermes
+  target: dsh
   timeContext: true
 tools:
   allow: []

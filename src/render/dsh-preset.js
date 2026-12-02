@@ -2,23 +2,21 @@ import { stringifyYaml } from '../util/yaml.js';
 import { TOOL_CATALOG } from '../spec/load.js';
 import { splitPrompt, provenance, oneLine } from './shared.js';
 
-const REPO = 'opencode';
-
-/** Behavior tool name → the Hermes row that provides it. */
+/** Behavior tool name → the DSH package that provides it. */
 export const TOOL_ROWS = {
-  fs: { name: `${REPO}/hermes-tool-fs`, config: { applyPatch: false } },
-  'fs-search': { name: `${REPO}/hermes-tool-fs-search`, config: { sampleOverCapGlobResults: false } },
-  bash: { name: `${REPO}/hermes-tool-bash` },
-  jobs: { name: `${REPO}/hermes-tool-jobs` },
-  todo: { name: `${REPO}/hermes-tool-todo` },
-  web: { name: `${REPO}/hermes-tool-web` },
-  schedule: { name: `${REPO}/hermes-tool-schedule` },
-  subagent: { name: `${REPO}/hermes-tool-subagent` },
-  skill: { name: `${REPO}/hermes-tool-skill` },
-  office: { name: `${REPO}/hermes-tool-office` },
-  present: { name: `${REPO}/hermes-tool-present` },
-  'ask-user': { name: `${REPO}/hermes-tool-ask-user` },
-  goal: { name: `${REPO}/hermes-tool-goal` },
+  fs: { name: '@deepseek-ai/dsh-tool-fs', config: { applyPatch: false } },
+  'fs-search': { name: '@deepseek-ai/dsh-tool-fs-search', config: { sampleOverCapGlobResults: false } },
+  bash: { name: '@deepseek-ai/dsh-tool-bash' },
+  jobs: { name: '@deepseek-ai/dsh-tool-jobs' },
+  todo: { name: '@deepseek-ai/dsh-tool-todo' },
+  web: { name: '@deepseek-ai/dsh-tool-web' },
+  schedule: { name: '@deepseek-ai/dsh-tool-schedule' },
+  subagent: { name: '@deepseek-ai/dsh-tool-subagent' },
+  skill: { name: '@deepseek-ai/dsh-tool-skill' },
+  office: { name: '@deepseek-ai/dsh-tool-document' },
+  present: { name: '@deepseek-ai/dsh-tool-present' },
+  'ask-user': { name: '@deepseek-ai/dsh-tool-ask-user' },
+  goal: { name: '@deepseek-ai/dsh-tool-goal' },
 };
 
 const CATALOG_ORDER = Object.keys(TOOL_CATALOG);
@@ -38,16 +36,16 @@ function fsConfig(permissions) {
 function buildPlugins(spec) {
   const { prefix, suffix } = splitPrompt(spec);
   const plugins = [
-    { id: 'persona', name: `${REPO}/hermes-persona`, config: { prefix, suffix } },
-    { id: 'agent-instructions', name: `${REPO}/hermes-agent-instructions`, config: { maxBytes: 65536 } },
+    { id: 'persona', name: '@deepseek-ai/dsh-persona', config: { prefix, suffix } },
+    { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions', config: { maxBytes: 65536 } },
   ];
 
   if (spec.behavior.runtime?.timeContext !== false) {
-    plugins.push({ id: 'time-context', name: `${REPO}/hermes-time-context` });
+    plugins.push({ id: 'time-context', name: '@deepseek-ai/dsh-time-context' });
   }
   const tools = orderedTools(spec.behavior.tools.allow ?? []);
   if (tools.includes('skill')) {
-    plugins.push({ id: 'skill-filesystem', name: `${REPO}/hermes-skill-filesystem` });
+    plugins.push({ id: 'skill-filesystem', name: '@deepseek-ai/dsh-skill-filesystem' });
   }
 
   const permissions = spec.behavior.permissions ?? {};
@@ -67,7 +65,7 @@ function buildPlugins(spec) {
  * Compile to a Cordis loader patch that inserts one agent preset row.
  * The output is meant to be saved into a profile patch, not hand-edited.
  */
-export function renderHermesPreset(spec) {
+export function renderDshPreset(spec) {
   const plugins = buildPlugins(spec);
   const config = {
     id: spec.manifest.name,
@@ -81,7 +79,7 @@ export function renderHermesPreset(spec) {
       insert: [
         {
           id: `preset-${spec.manifest.name}`,
-          name: `${REPO}/hermes-agent-preset`,
+          name: '@deepseek-ai/dsh-agent-preset',
           config,
         },
       ],

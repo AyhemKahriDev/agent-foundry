@@ -6,12 +6,12 @@
     "title": "SOUL.md - Who I Am",
     "version": "0.1.0"
   },
-  "specHash": "e52d0e63c58b754acfb1cd8c8b49efb8aea6058f6e5ba651631737e4e3aa6b4c",
+  "specHash": "24243b1d31b9fa1fd2e38bbc56b137e7c97e3cb539f065f958aeaeafe0009d4a",
   "artifacts": {
-    "hermes-preset": "7c5dde4447de71a29a388682e0dfe98f2443866ffcd2adc8a5f5d8d762651510",
-    "letta-af": "204212ac64cae5cf277d8b1c965d460f6dcf4ae0b02c6e7a26e61667263c92fc",
-    "character-card-v2": "2da96146e2de3374639fb4afe26071a8c28015f098b4cff5cd231527c742daf1",
-    "system-prompt": "f18f195d16881a10caa53b93532c6839e5e20f550e62561a5f4d7f8a96ad3ca6"
+    "dsh-preset": "4851add7d9cc9f53f2555c994a9d3f9bc38de326785fac0855c6ed8565001bdb",
+    "letta-af": "38704783f7c2ba5efa6fdb842e4f5fa70b3d52df563281011a8c81f631746c79",
+    "character-card-v2": "4d7370ae56d21143b3396d735b0712a91258973d9a5fd81df3ec90ac13e64086",
+    "system-prompt": "0608db4e9ce17acba6ccb9edbd329f0c7d477e745e2faa6f44889f1c7ffd3539"
   },
   "probes": {
     "hash": "2a6c398c244ef8ba7305833f8f4461bad044ede2d7e7bf5b21c986ef95eae547",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "e52d0e63c58b754acfb1cd8c8b49efb8aea6058f6e5ba651631737e4e3aa6b4c",
+    "specHash": "24243b1d31b9fa1fd2e38bbc56b137e7c97e3cb539f065f958aeaeafe0009d4a",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -134,10 +134,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:03:45.549Z",
-  "proofHash": "2d3b96fc0c079ecb239ce9c3e0254fdcf5cf48121948992141c4e75e7d642148",
+  "proofHash": "583850af52974cecc26c94a80a02939f1f162d848b48450b46eda559ead535a4",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAh+bLqHQQT1BjznKVtI+/mx0T/Ra+aH7vsJJaxNoGXbs=",
-    "value": "QslOHQJ2UWBAQzQoGxgkswV2reBoOqNlj7GABkd3WMqu5shzt0G7Img2Vqs8As7wSYykDHHnSgsm7s3AEY5GAg=="
+    "publicKey": "MCowBQYDK2VwAyEAblpz5hIfvSFj/Jl4Ye8SUT+oEvKW6ztzbDxIKvxY6Mc=",
+    "value": "2Rocr04Apr6r45WqG+FsXlSJinvBvlM/EdYJ3mU1tds9EXlMA47SdYMmF7tU6BjATK8/M9OgnQJQfBPcSjt8DA=="
   }
 }

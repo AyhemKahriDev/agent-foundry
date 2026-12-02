@@ -2,7 +2,7 @@
  * Where the eval runner gets a model.
  *
  * Standalone by design: any OpenAI-compatible endpoint works (DeepSeek, LocalAI,
- * llama.cpp, Ollama, a gateway). Nothing here knows about Hermes.
+ * llama.cpp, Ollama, a gateway). Nothing here knows about DSH.
  */
 export function evalConfigFromEnv(env = process.env) {
   const baseUrl = (env.FOUNDRY_BASE_URL ?? '').replace(/\/+$/, '');

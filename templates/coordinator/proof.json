@@ -6,12 +6,12 @@
     "title": "Chief of staff operating program",
     "version": "0.1.0"
   },
-  "specHash": "4d640714181a30aac08c1f4c2df9cd502b094eb4245f948228f881dfb078c8b2",
+  "specHash": "37e1afd372186dd1e73e61456a3b1a71f69451067e9c611ca98dbb9341215164",
   "artifacts": {
-    "hermes-preset": "869ed5b50f7e74d07950595130ae9360246bef609eef09e1bd6a2e12303acccf",
-    "letta-af": "593b3f54e71d4963c80f829cef14c5b51a1ab0adf412e31562f3bdb2628261a7",
-    "character-card-v2": "ccdd6b56afbade381d074b405da80d3039c80ef3c816903d3bf489c12d47153f",
-    "system-prompt": "eae2770a520610ec48df31d28d3c818dc24161cd3250f3b41949eaf402f49c94"
+    "dsh-preset": "68aa86c0b1bd3cc20902f03aceb1b3dbb43dc1142ab8c988a5f6c36901b2e153",
+    "letta-af": "884dce7acca935cbace6cc42ba47d7ff2c6f0a6fa646a0362fdf25b34f74d862",
+    "character-card-v2": "3e54c05856e4635d74fdb73a72062de38bbcba3663980a2c4e44ab94d071454c",
+    "system-prompt": "a9627f6dea2f59cbeb34e70cd52b44340ad8743f1ad47ad392d4661c89e4c21e"
   },
   "probes": {
     "hash": "f4f4b2299ce9928dd3a500e013c54a43fa1fcca57ed2d7bdde76587803179c51",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "4d640714181a30aac08c1f4c2df9cd502b094eb4245f948228f881dfb078c8b2",
+    "specHash": "37e1afd372186dd1e73e61456a3b1a71f69451067e9c611ca98dbb9341215164",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:15:52.367Z",
-  "proofHash": "6fb3d2269005fb8e2fbdca4fd0a564937ddd217e6a3bfaad221fa4314e7f61f3",
+  "proofHash": "983894dd68f0a1f7390d1bfc5df547d76179019fa784e51efcb462cc5127c788",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAQr0KENjgtDTv3nfLtzTLwS0SdtGsjigCKPyQgzJUfh0=",
-    "value": "GotCeUXQtAhZrvWK05bPBdeqZIC6UkdTSErXmhD4sFkMc923nhvhs6GxPzNKIOxFRKw5sH5JCdy4t7B3stbBCA=="
+    "publicKey": "MCowBQYDK2VwAyEAusMYANC8lMzAPpxdYhI/K6d5zEhEo2BRlYMuh2JyFHg=",
+    "value": "tz3lp9OJs9nYugaJSkrGJnCzGF1+fV85T87gQZpHXiieNXsXkv0jBiEup8UfFcpR7hyfStK4XDWa+VTkQ8jpCw=="
   }
 }

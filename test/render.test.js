@@ -29,14 +29,14 @@ test('rendering is deterministic and does not depend on target order', () => {
   assert.equal(JSON.stringify(renderSpec(spec)), JSON.stringify(renderSpec(spec)));
 });
 
-test('the Hermes patch is valid YAML with one preset row', () => {
-  const { files } = renderTarget(spec, 'hermes-preset');
+test('the DSH patch is valid YAML with one preset row', () => {
+  const { files } = renderTarget(spec, 'dsh-preset');
   const text = files['scout.cordis.patch.yml'];
   const parsed = parseYaml(text, { name: 'patch' });
   assert.equal(parsed.length, 1);
   const row = parsed[0].insert[0];
   assert.equal(row.id, 'preset-scout');
-  assert.equal(row.name, 'opencode/hermes-agent-preset');
+  assert.equal(row.name, '@deepseek-ai/dsh-agent-preset');
   assert.equal(row.config.id, 'scout');
   assert.equal(row.config.order, 40);
   const persona = row.config.plugins.find((plugin) => plugin.id === 'persona');
@@ -50,12 +50,12 @@ test('shell permission never drops the bash row', () => {
   try {
     patchFile(dir, 'BEHAVIOR.yaml', '  allow: [fs, fs-search, web, todo, ask-user]', '  allow: [fs, bash]');
     patchFile(dir, 'BEHAVIOR.yaml', '  shell: never', '  shell: ask');
-    assert.match(renderTarget(loadAgent(dir), 'hermes-preset').files['scout.cordis.patch.yml'], /hermes-tool-bash/);
+    assert.match(renderTarget(loadAgent(dir), 'dsh-preset').files['scout.cordis.patch.yml'], /dsh-tool-bash/);
 
     patchFile(dir, 'BEHAVIOR.yaml', '  shell: ask', '  shell: never');
     assert.doesNotMatch(
-      renderTarget(loadAgent(dir), 'hermes-preset').files['scout.cordis.patch.yml'],
-      /hermes-tool-bash/,
+      renderTarget(loadAgent(dir), 'dsh-preset').files['scout.cordis.patch.yml'],
+      /dsh-tool-bash/,
     );
   } finally {
     cleanup(dirname(dir));
@@ -66,7 +66,7 @@ test('fileWrite none renders fs read-only', () => {
   const dir = copyExample();
   try {
     patchFile(dir, 'BEHAVIOR.yaml', '  fileWrite: workspace', '  fileWrite: none');
-    const text = renderTarget(loadAgent(dir), 'hermes-preset').files['scout.cordis.patch.yml'];
+    const text = renderTarget(loadAgent(dir), 'dsh-preset').files['scout.cordis.patch.yml'];
     const parsed = parseYaml(text, { name: 'patch' });
     const fs = parsed[0].insert[0].config.plugins.find((plugin) => plugin.id === 'tool-fs');
     assert.equal(fs.config.read, true);

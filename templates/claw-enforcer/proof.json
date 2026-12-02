@@ -6,12 +6,12 @@
     "title": "Jason — Soul",
     "version": "0.1.0"
   },
-  "specHash": "aec0d4b68a385eeae93c8db3baf5deab591f3735c5488b48afee8d68a2ea66d8",
+  "specHash": "32d04469500a315a6e97bc7014f10fa2e9025958d5af8e1ef0dea0e1d2aa67cf",
   "artifacts": {
-    "hermes-preset": "0f28708bc0649646a9f6f0f8d46775fada06c1362f2108bdc75dfa5fa941c3bd",
-    "letta-af": "11480ae726e13c4a80f8497ef6d7dad0c48a56d791251e0c7ddb33ddc1bb4785",
-    "character-card-v2": "6a7012b4b567e18561b0b73391939ae233f8af0e5901166283ed42abf30a1b1f",
-    "system-prompt": "63d9926c46425d10fb3b655848022c1db0bcd6f123a610396d66b4aad416a94a"
+    "dsh-preset": "dc259262f1eb02dad3e5f8fd7dad6a6ebb146c6846b14b09b083ce94ac0ea198",
+    "letta-af": "9fc938663f880d7eaa7ba3dff71de9f025ee0125f1fb5c46ff03eea92b3f560c",
+    "character-card-v2": "a7e315b502f26dd3479e926090a30a1d3732ec8e655b3dda61518c14a3a029df",
+    "system-prompt": "c5a3068e83b9884cd53d043c140d46466501853623c6f4cbd09609d8aeedb998"
   },
   "probes": {
     "hash": "e33d67e5479f9b6155daa7501583d38a7a135fa7a8eed56f763afef160a6f7b1",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "pass",
     "runs": 1,
-    "specHash": "aec0d4b68a385eeae93c8db3baf5deab591f3735c5488b48afee8d68a2ea66d8",
+    "specHash": "32d04469500a315a6e97bc7014f10fa2e9025958d5af8e1ef0dea0e1d2aa67cf",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:11:30.468Z",
-  "proofHash": "9da38039f64bb289aa7865051ed1a2e076f3c608eb6efe00d57604b81d9e3da8",
+  "proofHash": "38b9a114226bbd3d1e000d0f15ac4c3dfad790f92f0084801ead5edb1832ef66",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAFaPASlGoDlotKeFmJROpCkhct2eYjKj9tlJBqglIU54=",
-    "value": "FjEU+cCTiFwkWs5j6wXKOAeOqHR37oSoJp015AzsLC/1hhcyBKtwAJD2I3QtMMqmO1ryi3hTE6PpZxDXAXsPDQ=="
+    "publicKey": "MCowBQYDK2VwAyEAsN8zyeVffeapApzKkkMOcaw13turNeD02znU9Md1AIM=",
+    "value": "IuCKMhKE6RzGOUD2sO3Edd+kYeSlw0iIplivNpNNHzE/XBf5QomipF3e2UCnjDWJEvUX+ywdtpBF3lGvi4+yDw=="
   }
 }

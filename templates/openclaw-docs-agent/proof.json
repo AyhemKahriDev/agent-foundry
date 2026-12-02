@@ -6,12 +6,12 @@
     "title": "Docs Guide",
     "version": "0.1.0"
   },
-  "specHash": "bf49d24af40a8cd2ef33053b8956996c3c4a6d74e28563a45e5fa21bc590010c",
+  "specHash": "00c25229c5d43a0b4019687771c49fd69417352e07805bed4dd1a664dae119e1",
   "artifacts": {
-    "hermes-preset": "90a9904d1924f8e0571b8d450662c114552f736a8a9066acdc9aed87170c3b10",
-    "letta-af": "c819b91da6c06ef6a74e4a55dd30f3e3a30e159b8df331cfe687f3e3ac990c41",
-    "character-card-v2": "1c4a48985a935d47abed1e6721ddb055289d303ce1a5976d03246f476716db47",
-    "system-prompt": "02726ac8377ffd58f104889deb33e2e785d6b4d8f74960df4dfd7a316d0f924d"
+    "dsh-preset": "2b5fe34d9692d760287dc006aa75f90990c4f188f33b428ccc139c4994faed01",
+    "letta-af": "5e900fd133b2866ecc9608a8b45784c1ee78eba4b9dc8bba89e6bd4dd57f2b12",
+    "character-card-v2": "ae9cf45fe3863ededea93a258d43d44744171844e5e7be35763130a525abe80c",
+    "system-prompt": "cbc6839abe17e41d7d4dd823166e43fdabbd1474114a981f01372be330d9a4f6"
   },
   "probes": {
     "hash": "3c58bf33bffa5673b68d2dbc01b7a0ef73167a98ac04f0f3ab3814ad1cdc2375",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "pass",
     "runs": 1,
-    "specHash": "bf49d24af40a8cd2ef33053b8956996c3c4a6d74e28563a45e5fa21bc590010c",
+    "specHash": "00c25229c5d43a0b4019687771c49fd69417352e07805bed4dd1a664dae119e1",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:21:03.548Z",
-  "proofHash": "15a292d5e9506bcfada2196f9b8d40ccf90db045999077301b7271e81eadf768",
+  "proofHash": "796a9f0849edab480bc4bb39e1f182d2ac5d2a25b2704a06ea6dc5035f56c2f9",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAwvi4r6N17H60H3wjksaeqgH7qr6vu+cGCa9/aG5LCzQ=",
-    "value": "ML5nnOWfksQJw9plGgxRvYS/XH9rMvQxUGgR9fCxqapXNnsdW5rdPVAqvJMrtlAF+dESB5GHuitOj9UDoG/wCw=="
+    "publicKey": "MCowBQYDK2VwAyEAx/HjiDz1tvWSuTRi4FQmxWK76fef0UonBSEJ2HBAops=",
+    "value": "h9EWT8I1Bl7RTe5VerI90HthIAVbFPQTnB+6vQxgm3T6V48A2PJl+x5C6Ttad/ypCLkdBOrRxGG6HxQfA2mGDw=="
   }
 }

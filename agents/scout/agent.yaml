@@ -7,6 +7,6 @@ description: >-
 license: Apache-2.0
 conscience: standard
 tags: [research, citations]
-targets: [hermes-preset, letta-af, character-card-v2, system-prompt]
+targets: [dsh-preset, letta-af, character-card-v2, system-prompt]
 preset:
   order: 40

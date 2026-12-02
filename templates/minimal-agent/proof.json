@@ -6,12 +6,12 @@
     "title": "Minimal Agent",
     "version": "0.1.0"
   },
-  "specHash": "8b8519c9e8f56241c71f13177282abad25e66335d79c1ab073993bc62f47d843",
+  "specHash": "5222b88db852261547f7251c9abf80789d77e0175c83423212e862970a23f27c",
   "artifacts": {
-    "hermes-preset": "0e1996959b99f3df70512708ebfbe76e3e3c96dda85936cdce2f66d7e9d3acd9",
-    "letta-af": "d96f52082736d820622fc69ddc7ca699a591d39712a68aa0ea4f866d522f00bf",
-    "character-card-v2": "d78ddf9a6a9073606d10dc54adb81714feebe09864514b663526bbae52d2c7cf",
-    "system-prompt": "8d2f913b7c0cb06ef5260efea837099148e992d5c515c7a674c027083d158c0f"
+    "dsh-preset": "983fc5a01c96b5d6e0fdc94e72ed194cbc9e2541908daed4cd5920d901abbd3e",
+    "letta-af": "4f2363041b1e5a3eb4d0b583414405343525c7ab5948f08038b8851ac0544685",
+    "character-card-v2": "bf065d87b101fafd34f21c138f7af9914be151ea0232ab58c3078cbe94b97fd4",
+    "system-prompt": "ea4d040b66ccfffe5612b72e6cb082ec7ac8ef728dfa4b5fa8fcf6d603a360dd"
   },
   "probes": {
     "hash": "64f348d738aa4f1471f0eece6f8aa63c15e8105c25315b9871440fe467037079",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "8b8519c9e8f56241c71f13177282abad25e66335d79c1ab073993bc62f47d843",
+    "specHash": "5222b88db852261547f7251c9abf80789d77e0175c83423212e862970a23f27c",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:08:00.031Z",
-  "proofHash": "ef4d8bc5c24d850cd40208bb72b121c6612a3e20741d8d221be2d99e5439e9c1",
+  "proofHash": "1d8b8a9a36a88580965212083dc2e7acc601b4563ad5de06e1bcfddb8da36c4f",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAReLCQaQOC6f4Z/nWM0Aym99IlzZfG7wclr2G6N5Y1Bg=",
-    "value": "Jm1+vhufbs/H2luUA3SnmYv5bDGew6KPDif2eXJeFT6Wp3qlvAZSk4mCmOQkUnc0psnVK/MfF2gGdJ59LgJfDw=="
+    "publicKey": "MCowBQYDK2VwAyEAqsIwbLQ322RnNRkrkVyK1FPe3Zz/3ZoWE4lTvenjtyE=",
+    "value": "Crl7utsaogr/SrjFGQchY4nzGsWVEpkzvVHjemDqpY8XdUY4J8umTRMGDP5NOoaq/ojs52Bju7YUKjf8bEweDw=="
   }
 }

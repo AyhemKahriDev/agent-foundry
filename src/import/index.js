@@ -10,7 +10,7 @@ import { soulMarkdown } from '../spec/soul.js';
  * than pretending the source had fields it did not have.
  */
 
-export const IMPORT_FORMATS = ['card', 'af', 'agents-md', 'soul', 'hermes-preset', 'prompt'];
+export const IMPORT_FORMATS = ['card', 'af', 'agents-md', 'soul', 'dsh-preset', 'prompt'];
 
 const CARD_KEYS = ['name', 'description', 'personality', 'scenario', 'first_mes', 'mes_example'];
 
@@ -28,7 +28,7 @@ export function detectFormat(text, filename = '') {
       // Not JSON; fall through to the text formats.
     }
   }
-  if (/^\s*-\s+insert\s*:/m.test(trimmed) || /hermes-agent-preset/.test(trimmed)) return 'hermes-preset';
+  if (/^\s*-\s+insert\s*:/m.test(trimmed) || /dsh-agent-preset/.test(trimmed)) return 'dsh-preset';
   if (/^#\s+.*\n(?=[\s\S]*^##\s+)/m.test(trimmed)) return lower.includes('agents') ? 'agents-md' : 'soul';
   if (/^##\s+/m.test(trimmed)) return 'soul';
   return 'prompt';
@@ -193,7 +193,7 @@ function presetToParts(text, name, notes) {
   const preset = rows
     .flatMap((row) => row?.insert ?? [])
     .find((row) => String(row?.name ?? '').includes('agent-preset'));
-  if (!preset) throw new Error('no hermes-agent-preset row found in the patch');
+  if (!preset) throw new Error('no dsh-agent-preset row found in the patch');
 
   const config = preset.config ?? {};
   const plugins = config.plugins ?? [];
@@ -246,8 +246,8 @@ function presetToParts(text, name, notes) {
     toolsExplicit: true,
     permissions,
     output,
-    targets: ['hermes-preset'],
-    sourceLabel: 'hermes preset',
+    targets: ['dsh-preset'],
+    sourceLabel: 'dsh preset',
   };
 }
 
@@ -495,7 +495,7 @@ export function importSource({ text, filename = '', name = null, title = null })
     toolsExplicit = tools.length > 0;
     if (toolsExplicit) permissions = { fileWrite: 'workspace', shell: 'ask', network: 'allow' };
     kindNote = 'letta .af';
-  } else if (format === 'hermes-preset') {
+  } else if (format === 'dsh-preset') {
     const parsed = presetToParts(text, fallbackTitle, notes);
     parts = parsed.parts;
     suggestedName = parsed.presetId ?? parsed.parts.title;
@@ -507,7 +507,7 @@ export function importSource({ text, filename = '', name = null, title = null })
     permissions = parsed.permissions;
     output = parsed.output;
     targets = parsed.targets;
-    kindNote = 'hermes preset';
+    kindNote = 'dsh preset';
   } else {
     parts = markdownToParts(text, filename, fallbackTitle, notes);
     suggestedName = parts.title;
@@ -530,13 +530,13 @@ export function importSource({ text, filename = '', name = null, title = null })
     description: oneLine(parts.identity || `${finalTitle}, imported from a ${kindNote}`),
     conscience,
     tags: ['imported', `source:${format}`],
-    targets: targets ?? ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt'],
+    targets: targets ?? ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt'],
     preset: { order: presetOrder },
   };
 
   const behavior = {
     runtime: {
-      target: 'hermes',
+      target: 'dsh',
       timeContext: true,
       ...(model ? { model } : {}),
     },

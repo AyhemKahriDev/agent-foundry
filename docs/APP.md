@@ -229,4 +229,4 @@ The hash is the join key for all of it: artifacts, evals, and shares all referen
 | `test/diff.test.js` | Semantic diff, probe matching by id, line diffs, previews |
 | `test/promote.test.js` | Promotion gates, snapshots, changelog, the full eval→promote→diff loop |
 | `test/bundle.test.js` | Export shape, tamper detection, hostile filenames, conflicts, rename, CLI |
-| `test/integration.test.js` | Emitted Hermes packages exist in the installed checkout (skipped off-machine) |
+| `test/integration.test.js` | Emitted DSH packages exist in the installed checkout (skipped off-machine) |

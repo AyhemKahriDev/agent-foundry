@@ -6,12 +6,12 @@
     "title": "Soul",
     "version": "0.1.0"
   },
-  "specHash": "5661d9224848e6fa099fce285c201987228ac8f50f55327ee498da5f4ce76e40",
+  "specHash": "eb81214a967346d6cee97e8845cbe38d7f05c0dedc079ad58faac2cd16d90fe2",
   "artifacts": {
-    "hermes-preset": "4de1396f34977068232f135e7bba58f95917862c454360b372ec877b81059825",
-    "letta-af": "bf7752bfc9dc1cd37c40b7c816c713dda6f8cd488477296fa8d5e4709ac0d14d",
-    "character-card-v2": "74bd60c963e3101f5f3db81458e1447f98afb120f254ebc12202f004c095bb93",
-    "system-prompt": "758b2bcea7b845d41d92a0c4520fe482f3cf93ac1666e8333e1fc0c3fd849b8e"
+    "dsh-preset": "f0c457eb670b44744fce36507e64e00215e75b83a1c7ab22f2ec518786881557",
+    "letta-af": "ce78c9153a5a2d24265216ec3f776c083d30b35aa694d49ca753bc2e1bde46fc",
+    "character-card-v2": "bcc2844d5d4dde8cc38473a4aad27da3d63427c2c9b778503884bc5ffc4b39bc",
+    "system-prompt": "718797428aec4bc2984ec06da9c524ff483565f8ab24cae8390c2ea644453fe9"
   },
   "probes": {
     "hash": "beb6aaf8bc102a6edd3a861ee98b408be07cc2b5bdbb687db103a1daad0ce53d",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "5661d9224848e6fa099fce285c201987228ac8f50f55327ee498da5f4ce76e40",
+    "specHash": "eb81214a967346d6cee97e8845cbe38d7f05c0dedc079ad58faac2cd16d90fe2",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:07:18.834Z",
-  "proofHash": "797ed22113da642d19a0b7c6259b57c3050c7ccfd5b60c02b89c9bf84a6cb20e",
+  "proofHash": "f03ab18d01977ae37c847a8c241706ebaf3d79740af60c814b7fd8d704065096",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEApzgFHV/VvhyTpI2cjctttzVevQAPqFboXw+huOqdsBA=",
-    "value": "+e00tu1dOstCEuIOwsr2gNLHToG5v/Q2sIs8v536i6EmRdmbyWmIxgdXy3vDP1Un/XH94TQulQekbmz+0OPRBw=="
+    "publicKey": "MCowBQYDK2VwAyEABa61Q9v0wzXv4nnU4kVR/3Mnuep0e7kp/k8Fo2fe8Zo=",
+    "value": "1c6XAwNFxfv77PGGM8MEEuFfq5BBjZH1QgVIZL6mFZTT4iUCwig/OdTqrkh+sj//s7i6UtWBr7/TQGs+43XjCw=="
   }
 }

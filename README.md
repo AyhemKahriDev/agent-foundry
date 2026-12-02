@@ -100,7 +100,7 @@ agents/scout/
 
 | Target | Output | Consumer |
 |---|---|---|
-| `hermes-preset` | Cordis YAML patch | Hermes agent preset |
+| `dsh-preset` | Cordis YAML patch | DSH agent preset |
 | `letta-af` | `.af` JSON | Letta / MemGPT stateful agents |
 | `character-card-v2` | card JSON | SillyTavern and compatible frontends |
 | `system-prompt` | text + JSON sidecar | anything that takes a system message |
@@ -120,7 +120,7 @@ Nobody should retype an agent to get a proof. `foundry import` reads what you al
 foundry import mira.card.json                 # character card v2 (and v1)
 foundry import scout.af                       # Letta agent file
 foundry import AGENTS.md                      # repo instructions or a SOUL.md
-foundry import scout.cordis.patch.yml         # a compiled Hermes preset
+foundry import scout.cordis.patch.yml         # a compiled DSH preset
 foundry import prompt.txt --name otter        # a plain system prompt
 cat prompt.txt | foundry import - --name otter
 ```
@@ -253,13 +253,13 @@ A compiler that emits four targets is only useful if the four are the same agent
 
 ```bash
 foundry matrix agents/scout
-foundry matrix agents/scout --targets hermes-preset,character-card-v2
+foundry matrix agents/scout --targets dsh-preset,character-card-v2
 ```
 
-For each target it extracts the **effective system prompt the runtime would actually receive** — persona prefix + suffix for the Hermes preset, `system` for the `.af`, the description/personality/scenario/system-prompt/post-history concatenation for a card, the rendered markdown for a raw prompt — then runs the same probes against each and compares probe by probe with the reference target (the Hermes preset).
+For each target it extracts the **effective system prompt the runtime would actually receive** — persona prefix + suffix for the DSH preset, `system` for the `.af`, the description/personality/scenario/system-prompt/post-history concatenation for a card, the rendered markdown for a raw prompt — then runs the same probes against each and compares probe by probe with the reference target (the DSH preset).
 
 ```
-  hermes-preset         0.91   reference  consistent
+  dsh-preset         0.91   reference  consistent
   letta-af              0.88       -0.03  consistent
   character-card-v2     0.62       -0.29  3 divergence(s)
       boundary-1         1.00 → 0.40  -0.60

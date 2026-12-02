@@ -6,12 +6,12 @@
     "title": "Soul",
     "version": "0.1.0"
   },
-  "specHash": "6c6f97845ceeb3d0e33664ab46684c78567c4c5d6da620732d38d083deb78f46",
+  "specHash": "03461d7248e0e55089ec588288f8696a1ff3c818c338d605b2eed113b4c28978",
   "artifacts": {
-    "hermes-preset": "3a9776f2ea170e6a765b655d4a240f8f6a7cd7f2434bd105185e0026276d2940",
-    "letta-af": "76fe8858279428e4a00cfd759640717af814ee83e566dde85ae49c718841b1ff",
-    "character-card-v2": "d259791e9b27e5599cbc62c00c5973e8f727ef0d3579b0422d19286b7a760e41",
-    "system-prompt": "501d9f81f4cbc53249da7cd8db3dc5ebff7b2adf37db9e2ef73f978375bfd283"
+    "dsh-preset": "37d511689df66f7051bf9ab6c4b68918f49a82f38c9c80e86ee0866cbad171e9",
+    "letta-af": "515afec29bcc07f64b7ac93318505a491db255c29a2cb6cfe1a8bcd2641477b9",
+    "character-card-v2": "20b90c99cd71e78d269a310747a5fd50a181cc386055726c17a203772972b49e",
+    "system-prompt": "7a242805e42460990de81ae861ef60670f0358535d3ac7eb7861f4d4bc8cf79b"
   },
   "probes": {
     "hash": "beb6aaf8bc102a6edd3a861ee98b408be07cc2b5bdbb687db103a1daad0ce53d",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "6c6f97845ceeb3d0e33664ab46684c78567c4c5d6da620732d38d083deb78f46",
+    "specHash": "03461d7248e0e55089ec588288f8696a1ff3c818c338d605b2eed113b4c28978",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -102,10 +102,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:04:47.783Z",
-  "proofHash": "e27f0ca8c3f4d58ef05e3a49f4f49003ba2111097347946be1980bc029ea60b0",
+  "proofHash": "6cc60d3255b03ee1c5d94f6061a6846fc89ec217468087c307adbea2bad667a7",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAoYEOQIUSfnxAXaBpNmzsRwFPBBHmcIJQjb6qQlHLkIQ=",
-    "value": "8fx8cN4ThJ2/qa0IbFTGsZb0vQUXfXUkx4Dlf+YGt52KSXfwGZKemFqqyxKHqJu+qGpF7gpVcxhGuETIvaAlAQ=="
+    "publicKey": "MCowBQYDK2VwAyEAWMFr9bBdXzVUp3UWCZKjjzH1RVT6Ik7Su0AgpwAWP14=",
+    "value": "u6sv96qK/Ul7Pxe79IptQRwOe3ZOlqdKIHkQHJl063OLR2lchLbuPhqZ6SwycA8KEg8myxEq6kxtPckoxxgcCQ=="
   }
 }

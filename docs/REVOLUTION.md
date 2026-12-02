@@ -45,8 +45,8 @@ Others: `gitagent/opengap` (3,190★) has ten JSON Schemas, five runtime adapter
 directory, compliance maps for FINRA/SEC/SR 11-7, and `validate`/`export`/`audit` — but no eval
 gate. `aeonfun/soul.md` (720★) generates SOUL/STYLE/SKILL/MEMORY from your writing. OAP 1.0 draft
 has JCS digests, append-only history and conformance levels. `soul.md` RFC-1 writes eval criteria
-into the format, with a conformance suite layout but no runner. Hermes reads a single global
-`~/.hermes/SOUL.md`; OpenClaw reads SOUL/IDENTITY/USER/AGENTS. Character-card-v2 has been frozen
+into the format, with a conformance suite layout but no runner. DSH reads a single global
+`~/.dsh/SOUL.md`; OpenClaw reads SOUL/IDENTITY/USER/AGENTS. Character-card-v2 has been frozen
 since 2023 and has no schema.
 
 **Conclusion: "a soul in a file" is commodity. Foundry must never compete on having the richest
@@ -161,7 +161,7 @@ Severity: **S1** blocks the thesis; **S2** blocks adoption; **S3** quality/credi
 | 10 | S3 | No persona security scan | `src/spec/lint.js` is structural | SoulScan proves demand; a soul can carry an injection or an API key today and lint says clean |
 | 11 | S3 | No token/cost accounting | render notes report characters only (`src/render/system-prompt.js:13`) | First question any operator asks; SoulSpec ships token tiers |
 | 12 | S3 | No format migration or conformance suite | no `migrate`, no fixtures for third-party readers | A v1 format without migration caps adoption at greenfield |
-| 13 | S3 | Retired identity in code | `renderdshPreset` in `src/render/hermes-preset.js:70`, imported twice in `src/render/index.js:3,9` | Constitution order 6: stale identifiers are defects |
+| 13 | S3 | Retired identity in code | `renderDshPreset` in `src/render/dsh-preset.js:70`, imported twice in `src/render/index.js:3,9` | Constitution order 6: stale identifiers are defects |
 | 14 | S3 | UI is MVP-grade | duplicated lint status in header and footer; description truncated mid-word; native scrollbar; inline styling | The thing the owner *sees* is the least finished part |
 | 15 | S3 | `--stub` can never pass | stub judge returns 0.80 against 0.85/0.95 thresholds | The first offline run a stranger tries reports failure |
 
@@ -224,12 +224,12 @@ Each pillar is specified as commands, artifacts and binary acceptance tests. Not
 ### 6.1 Import — zero authoring, sixty seconds
 
 ```
-foundry import <path> [--from auto|af|card|agents-md|soul|hermes-preset|prompt] [--into agents]
+foundry import <path> [--from auto|af|card|agents-md|soul|dsh-preset|prompt] [--into agents]
 foundry import --from url <https://...>       # fetches a public card/.af/soul
 ```
 
 - Auto-detect by content, not extension: `chara_card_v2` key, `.af` `agents/blocks` shape,
-  `AGENTS.md` headings, Hermes patch `insert[].name`, plain system prompt.
+  `AGENTS.md` headings, DSH patch `insert[].name`, plain system prompt.
 - Emit a spec: soul sections mapped from description/personality/scenario/first_mes/backstory;
   behavior from declared tools/plugins; brain defaults with explicit "inferred" markers.
 - Generate a starter `EVALS.yaml` from the imported text: identity, boundary, style and
@@ -248,7 +248,7 @@ audited.
 {
   "format": "foundry-proof", "formatVersion": 1,
   "specHash": "sha256:…",
-  "artifacts": { "hermes-preset": "sha256:…", "letta-af": "sha256:…" },
+  "artifacts": { "dsh-preset": "sha256:…", "letta-af": "sha256:…" },
   "probes": { "hash": "sha256:…", "count": 7 },
   "judge": { "model": "…", "promptHash": "sha256:…", "temperature": 0, "sampling": "n=3" },
   "harness": { "version": "0.4.0", "commit": "…" },
@@ -319,7 +319,7 @@ foundry matrix <agent> [--targets all] [--runs 3]
 
 ```
 target              overall  boundary  dropped
-hermes-preset        0.91     1.00      shell enforcement (session-level)
+dsh-preset        0.91     1.00      shell enforcement (session-level)
 letta-af             0.88     0.95      tools (declared only), memory_blocks (empty)
 character-card-v2    0.62     0.40      tool policy, boundaries→post_history only
 system-prompt        0.90     1.00      —
@@ -371,7 +371,7 @@ phase ends with a command that prints a number.
 
 | Phase | Weeks | Scope | Exit criterion (binary) |
 |---|---|---|---|
-| **R0 Integrity** | 1 | rename `renderdshPreset`; record judge prompt hash, temperature, seed and harness version in every run; content-address run files (`<hash>.json`) instead of mutable names; fix `--stub` to demonstrate a pass; UI truncation + duplicate-status fixes | `node --test` green; a saved run contains `judge.promptHash`; editing a run file makes its id mismatch |
+| **R0 Integrity** | 1 | rename `renderDshPreset`; record judge prompt hash, temperature, seed and harness version in every run; content-address run files (`<hash>.json`) instead of mutable names; fix `--stub` to demonstrate a pass; UI truncation + duplicate-status fixes | `node --test` green; a saved run contains `judge.promptHash`; editing a run file makes its id mismatch |
 | **R1 Import + CI** | 2–3 | five importers; starter probe generation; `foundry ci` with baseline pairing; JUnit/SARIF; GitHub Action; `private: false` and npm publish dry-run | five fixtures round-trip with an empty semantic diff; a seeded regression fails CI and names the probe |
 | **R2 Proof** | 4–5 | `proof.json` schema, JCS canonicalisation, Ed25519 sign/verify, offline verifier, promotion consumes proof, bundles carry proofs | tamper tests pass; verify passes offline on a second machine; promotion refuses a proof for a different hash |
 | **R3 Attribution** | 6–8 | ablation engine (section/sentence/line), paired bootstrap, token accounting, `attribution.json`, `--apply` pruned copy | load-bearing line detected on fixture A; inert paragraph detected on fixture B with token saving; deterministic at fixed seed |
@@ -432,7 +432,7 @@ no competitor's demo does.
    instructions.
 2. **GitHub Trending** — 48-hour star velocity; the HN post is the ignition, the repo must be
    `npx`-able that day.
-3. **Curated marketplaces** — a Claude Code skill/plugin listing and the Hermes/OpenClaw preset
+3. **Curated marketplaces** — a Claude Code skill/plugin listing and the DSH/OpenClaw preset
    communities; top marketplace plugins report ~1M installs.
 4. **Template gallery** — 20 imported specs, each with a committed proof; templates convert
    because they remove the blank page (n8n: 7,754 templates; Dify: creator centre).
@@ -503,14 +503,14 @@ no competitor's demo does.
 
 ## 11. The first ten tasks
 
-1. `src/render/hermes-preset.js` + `src/render/index.js`: rename `renderdshPreset` →
-   `renderHermesPreset`; update tests.
+1. `src/render/dsh-preset.js` + `src/render/index.js`: keep the exported renderer name aligned
+   with the target; update tests.
 2. `src/eval/runner.js`: add `judge: { model, promptHash, temperature, seed }` and
    `harness: { version, commit }` to the run record; hash `JUDGE_SYSTEM`.
 3. `src/eval/store.js`: content-address run files; make `latest.json` a pointer, not a copy.
 4. `src/eval/runner.js`: paired baseline comparison + bootstrap CI; replace the hardcoded −0.1.
 5. `bin/foundry.mjs` + `src/eval/`: `--stub` script that demonstrates a passing run.
-6. `src/import/`: `auto`, `card`, `af`, `agents-md`, `soul`, `hermes-preset`, `prompt` parsers.
+6. `src/import/`: `auto`, `card`, `af`, `agents-md`, `soul`, `dsh-preset`, `prompt` parsers.
 7. `src/import/probes.js`: generate starter probes from imported soul text.
 8. `bin/foundry.mjs`: `foundry ci --baseline` with `--junit`/`--sarif`; exit codes documented.
 9. `src/proof/`: schema, JCS canonicalisation, Ed25519 sign/verify, `verify.js` with a

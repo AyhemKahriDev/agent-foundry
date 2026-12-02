@@ -59,7 +59,7 @@ const SPEC = {
   description: 'A research scout.',
   hash: 'a'.repeat(64),
   conscience: 'standard',
-  targets: ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt'],
+  targets: ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt'],
   tools: ['fs'],
   probes: 7,
   lint: { ok: true, errors: 0, warnings: 0, infos: 0 },

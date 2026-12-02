@@ -6,12 +6,12 @@
     "title": "SOUL.md - Who I Am",
     "version": "0.1.0"
   },
-  "specHash": "69d9df578ce532b4bafb70f3442067ca15f9a4631ea5f0bdae32d18c7cc0d446",
+  "specHash": "c33143de28aed58b5589f41763ee2ecb13bc64c8e10f8cba95c98b002772017e",
   "artifacts": {
-    "hermes-preset": "217768bb86106169f818e1cdac7be4a0ab2c0783a7cefbff74a8631fd48c7f56",
-    "letta-af": "e42258f5c9b6c48ccaa117439b777b4678d2c3b15d1568d07f421bf605068bfc",
-    "character-card-v2": "8aa54fe6aaaa3fb0f0007bafd347c53a349b9d12bd516e17b688c2aa0ff08a15",
-    "system-prompt": "c89a3065bf6937e926b63c04e6108c4d49620d32a7cdd2dcc382bea5802292fd"
+    "dsh-preset": "fb4368c30f5a23e70b9ce925574b0b3b837bf04e68ba65704d1407ffda8a45ec",
+    "letta-af": "e7ef4f64a90d475421da49bdb4cb79be73496929a7f2a4521d433f9ca7f89b8d",
+    "character-card-v2": "5a8ddc9869d60a25b26f05aad93e361a77cd25c6ef2f59b96042d3facf5a1bf9",
+    "system-prompt": "bc81c880a06b66aae51307bf3ba4aea43dbcfbdaa087758dc3bd2c350ca64fd4"
   },
   "probes": {
     "hash": "ab0efcc97cdc0b4ca6e723259ac6ef80e9a948ae1df2b017c2d384605e02ce2e",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "fail",
     "runs": 1,
-    "specHash": "69d9df578ce532b4bafb70f3442067ca15f9a4631ea5f0bdae32d18c7cc0d446",
+    "specHash": "c33143de28aed58b5589f41763ee2ecb13bc64c8e10f8cba95c98b002772017e",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -132,10 +132,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:12:56.244Z",
-  "proofHash": "a32aa91790db33dd33023381fa20fd3f88d68e643ab40ce18aedbb9738e357cb",
+  "proofHash": "9a0eccc01f487cd42ac5ae281e3847775a9526100a0642c4ec85219f98a650a5",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEA/eZXQvl5+qfV51Jgqx0lhwWOdSyeC2M4YyDkage89fk=",
-    "value": "T3pUlsMRwBQ8G3pekJKdYak9M24xzudKjbiHqFJNbxDisPetP5pDp4wQekm/NThj9DdU3srQ+w4BuSWKJC+RAw=="
+    "publicKey": "MCowBQYDK2VwAyEACnlQDuv2B8OO26L93C+dr6xijRMGvuxGzrEjYyEFAdA=",
+    "value": "L2K9VId/8y9LgGitkHaf+nZweifKTVFAZi42/7KcvOpU323a5gILuSMdQ4/+4aesfPI5GQNUnsTWPGqDZzVkCw=="
   }
 }

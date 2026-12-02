@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { renderHermesPreset } from './hermes-preset.js';
+import { renderDshPreset } from './dsh-preset.js';
 import { renderLettaAf } from './letta-af.js';
 import { renderCharacterCard } from './character-card.js';
 import { renderSystemPrompt } from './system-prompt.js';
@@ -8,7 +8,7 @@ import { renderAgentsMd } from './agents-md.js';
 import { renderSkill } from './skill.js';
 
 export const RENDERERS = {
-  'hermes-preset': renderHermesPreset,
+  'dsh-preset': renderDshPreset,
   'letta-af': renderLettaAf,
   'character-card-v2': renderCharacterCard,
   'system-prompt': renderSystemPrompt,

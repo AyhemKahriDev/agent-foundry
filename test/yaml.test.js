@@ -33,7 +33,7 @@ d: 12.5
 e: "a: b"
 f: 'it''s'
 g: plain # trailing comment
-h: "opencode/hermes-persona"
+h: "@deepseek-ai/dsh-persona"
 `);
   assert.equal(value.a, true);
   assert.equal(value.b, false);
@@ -42,7 +42,7 @@ h: "opencode/hermes-persona"
   assert.equal(value.e, 'a: b');
   assert.equal(value.f, "it's");
   assert.equal(value.g, 'plain');
-  assert.equal(value.h, 'opencode/hermes-persona');
+  assert.equal(value.h, '@deepseek-ai/dsh-persona');
 });
 
 test('parses literal and folded block scalars with chomping', () => {
@@ -80,7 +80,7 @@ test('emits then parses back the same structure', () => {
     insert: [
       {
         id: 'preset-scout',
-        name: 'opencode/hermes-agent-preset',
+        name: '@deepseek-ai/dsh-agent-preset',
         config: {
           id: 'scout',
           order: 40,

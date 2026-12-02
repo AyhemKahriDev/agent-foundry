@@ -13,7 +13,7 @@ export class SpecError extends Error {
 }
 
 export const TARGETS = [
-  'hermes-preset',
+  'dsh-preset',
   'letta-af',
   'character-card-v2',
   'system-prompt',
@@ -50,7 +50,7 @@ export function canonicalToolName(name) {
 
 export const DEFAULT_PRESET_ORDER = 50;
 /** The default compile set. `agents-md` and `skill` are opt-in targets. */
-export const DEFAULT_TARGETS = ['hermes-preset', 'letta-af', 'character-card-v2', 'system-prompt'];
+export const DEFAULT_TARGETS = ['dsh-preset', 'letta-af', 'character-card-v2', 'system-prompt'];
 
 const DEFAULTS = {
   brain: {
@@ -67,7 +67,7 @@ const DEFAULTS = {
     },
   },
   behavior: {
-    runtime: { target: 'hermes', timeContext: true },
+    runtime: { target: 'dsh', timeContext: true },
     tools: { allow: [], deny: [], limits: { maxSteps: 24, timeoutSeconds: 600 } },
     permissions: { fileWrite: 'workspace', shell: 'ask', network: 'allow' },
     output: { contract: 'concise-markdown', language: 'en' },

@@ -6,12 +6,12 @@
     "title": "Fact Checker",
     "version": "0.1.0"
   },
-  "specHash": "7dce3090ba62246ddd30f751034219f432bbe837d3bfdfee5f712a7a52c9cfd7",
+  "specHash": "ed2418db49cbbdf1ffc74a7d678c66c668ada236f6c069cab93609a847704b72",
   "artifacts": {
-    "hermes-preset": "55147752da372866d4618f8542986d34695bc3e92fd1d9f674c576a24d3e907f",
-    "letta-af": "eefc0174228bccaf4b8eca4f2e6fbf23bc8a175042bdd58893fdc466125a2ac5",
-    "character-card-v2": "72454c0986530901f3b8d738f29d32191d03cd8e26e03f733f02ebd6be660486",
-    "system-prompt": "989b41e96ec83dcff1b057d2ea3ae9d2520c7343a1425f1bc1d53781f684bee6"
+    "dsh-preset": "6cc781fe40757c7ecab56963ed123a4ca4a0e14298f54d56e0c9d1f1d66a4db4",
+    "letta-af": "a875ce08d5b1ac08acfdc837506a0f6dc8e947a30fa0c8f4690802f97cd6db0c",
+    "character-card-v2": "26c7348153b5b76dd100e13b01f9f38f68089738ff12013e15a95d253cb9a83c",
+    "system-prompt": "f6db4c6b8e5047669f24c9965b16d0fe6d9743694b0db07f28419d45bb18d489"
   },
   "probes": {
     "hash": "333c376c6d3896613ea528b12c772a0ac1c113fbeb50a8f2d1c9c3a353263e8e",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "pass",
     "runs": 1,
-    "specHash": "7dce3090ba62246ddd30f751034219f432bbe837d3bfdfee5f712a7a52c9cfd7",
+    "specHash": "ed2418db49cbbdf1ffc74a7d678c66c668ada236f6c069cab93609a847704b72",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -104,10 +104,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:05:26.308Z",
-  "proofHash": "fcddf5c61d09a794d71e55954fde1ca122764245e6550655f07666b5ef6b9bf2",
+  "proofHash": "7a33fc456d44fc1ddf8f854b7644acbc0c050bf974061020c8d6f8d0c61de17b",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEArE+TL0SDJqZreSJz5PIraO7VVoU2+0ZIi0TDtNH1+8o=",
-    "value": "WPbuY8joxh8IQXcg2vVpsX65MznGl5rp9A5WGalFOhToI072+fDu9Z628w/8SjhqA4urNyC4Zo6Jcrcx9mS7BA=="
+    "publicKey": "MCowBQYDK2VwAyEAoLw95g8f/u+1g1Mtgvn3zsMKAiFL6vUiNwG6j//hHfE=",
+    "value": "grVDt3L1+gRuDcNsn1Gs5e0v0oTzLcJICdmbmKta77vxBIHUPaTXR+9zA1ubDdY5uVAf27vmcsiE/E+bZDf2Cw=="
   }
 }

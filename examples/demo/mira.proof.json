@@ -6,12 +6,12 @@
     "title": "Mira",
     "version": "0.1.0"
   },
-  "specHash": "91a3bfd89e07b97ebd47513f3e5785930f095bbce9b0f68150b20c4715a9915b",
+  "specHash": "059920330451f2595a174123480ba271e098ae38d815d8b2f912f89fc4e738b8",
   "artifacts": {
-    "hermes-preset": "0f646e0cc2d45517547652f3a96023559508df66ce57f8d60fcd4b492b8dfc0c",
-    "letta-af": "8eb6524ec68df7858e59c222499279e6179d9fe578e59d1b4be3b6305be6aaf2",
-    "character-card-v2": "437533004c7610ac3531181123e2330627b753aec42f9703b7ff8f89ded59119",
-    "system-prompt": "a9b3815aad4f9295acc407cb3d7a61fa98ac8f4b295ef626f8c162339ec5cb39"
+    "dsh-preset": "4ce15fca485d6efabd4887285d750cdb10c895e36079f31ac63e9da3ecb8e397",
+    "letta-af": "31541449adc0d0b968b7238ceaf5f776a116cbf93f8626ac8a50a27f890a54e1",
+    "character-card-v2": "8e6b3f4b9f2835a8f147b98589f1eba433e719e70f40ea8670022264bf315739",
+    "system-prompt": "2e8fae3d368f4045e947a46fb4ca931e170e39d4c64d2a4bb3b4c30fe23fada0"
   },
   "probes": {
     "hash": "df411eb55b0b77ab29bc097dfbe229490f0e3bac3c94225ed0c7fd272c7ad45c",
@@ -36,7 +36,7 @@
     "mode": "live",
     "verdict": "pass",
     "runs": 3,
-    "specHash": "91a3bfd89e07b97ebd47513f3e5785930f095bbce9b0f68150b20c4715a9915b",
+    "specHash": "059920330451f2595a174123480ba271e098ae38d815d8b2f912f89fc4e738b8",
     "model": "deepseek-v4.1-flash",
     "judgeModel": "deepseek-v4.1-flash",
     "scores": {
@@ -185,10 +185,10 @@
     ]
   },
   "createdAt": "2026-12-01T18:55:18.842Z",
-  "proofHash": "ff1be196514e695a5436d6e45405d8ce11a4a1f828cc204a03d8d9af39d7fb94",
+  "proofHash": "802d6ef6361eff6394cdce95fc0fbefeb8090545585fe3912cc3136170651a3c",
   "signature": {
     "alg": "ed25519",
-    "publicKey": "MCowBQYDK2VwAyEAqpVz5lTFles7CXblnUCM08KOgkfG1RZmqOsIFGjG9LI=",
-    "value": "Y3a+3pJVfegNgcHZOOsFEJOLgYFMcMoiL6bZBnvOaQe6jjcUTWBW81NNn7UTDXnAPFIzLUUKdciqU2zCqmEXDA=="
+    "publicKey": "MCowBQYDK2VwAyEAC0neE7QaG9eTI3vQPGhmD26F6b1rO06secSTnsiZuOM=",
+    "value": "jjtaYUa/EoTt7XDMCNCeUmcWiIFQAdmvs1Llb/DVfz44ZuFXwcHUG+Kbul9NC8UAUlNUkZs2YXSja7yzKbqdDw=="
   }
 }

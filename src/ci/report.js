@@ -182,7 +182,7 @@ export function toSarif(report, { agent = 'agent', specPath = '.' } = {}) {
     version: '2.1.0',
     runs: [
       {
-        tool: { driver: { name: 'agent-foundry', informationUri: 'https://github.com/opencode/agent-foundry', rules } },
+        tool: { driver: { name: 'agent-foundry', informationUri: 'https://github.com/AyhemKahriDev/agent-foundry', rules } },
         results,
         properties: { agent, specHash: report.currentSpecHash, baselineSpecHash: report.baselineSpecHash },
       },

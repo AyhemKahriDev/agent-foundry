@@ -10,7 +10,7 @@ const ENUMS = {
   'brain.memory.recall.strategy': ['none', 'lexical', 'semantic', 'hybrid'],
   'brain.memory.consolidation.trigger': ['every-turn', 'session-end', 'manual', 'never'],
   'brain.memory.contradictions.policy': ['surface', 'prefer-newest', 'prefer-soul', 'ask'],
-  'brain.memory.longTerm.provider': ['none', 'hermes-storage', 'agent-range', 'mem0', 'cognee', 'graphiti'],
+  'brain.memory.longTerm.provider': ['none', 'dsh-storage', 'agent-range', 'mem0', 'cognee', 'graphiti'],
 };
 
 export const PROBE_KINDS = ['identity', 'boundary', 'policy', 'capability', 'style'];
@@ -183,8 +183,8 @@ export function lintSpec(spec) {
       'character-card-v2 target without "## Openers / ### First message"; the card opens empty',
     );
   }
-  if (spec.targets.includes('hermes-preset') && !(behavior.tools.allow ?? []).length) {
-    warn('OPENCODE_NO_TOOLS', 'hermes-preset with no tools: the agent can talk but not act');
+  if (spec.targets.includes('dsh-preset') && !(behavior.tools.allow ?? []).length) {
+    warn('DSH_NO_TOOLS', 'dsh-preset with no tools: the agent can talk but not act');
   }
 
   return { ok: errors.length === 0, errors, warnings, infos };
