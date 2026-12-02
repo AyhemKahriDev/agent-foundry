@@ -421,7 +421,7 @@
     "notes": [],
     "durationMs": 240347,
     "runId": "cc9cb18c50d5dd3c",
-    "path": "/home/ayhem/opencode/projects/agent-foundry/.foundry/runs/mira/cc9cb18c50d5dd3c.json"
+    "path": "/home/ayhem/harness/projects/agent-foundry/.foundry/runs/mira/cc9cb18c50d5dd3c.json"
   },
   "drift": {
     "previousRunId": "8521080b55a3957d",
