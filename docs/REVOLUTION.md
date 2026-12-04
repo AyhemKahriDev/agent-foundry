@@ -45,8 +45,9 @@ Others: `gitagent/opengap` (3,190★) has ten JSON Schemas, five runtime adapter
 directory, compliance maps for FINRA/SEC/SR 11-7, and `validate`/`export`/`audit` — but no eval
 gate. `aeonfun/soul.md` (720★) generates SOUL/STYLE/SKILL/MEMORY from your writing. OAP 1.0 draft
 has JCS digests, append-only history and conformance levels. `soul.md` RFC-1 writes eval criteria
-into the format, with a conformance suite layout but no runner. DSH reads a single global
-`~/.dsh/SOUL.md`; OpenClaw reads SOUL/IDENTITY/USER/AGENTS. Character-card-v2 has been frozen
+into the format, with a conformance suite layout but no runner. Hermes reads a single global
+`~/.hermes/SOUL.md`; DSH (retired 2026-12-04) read `~/.dsh/SOUL.md`; OpenClaw reads
+SOUL/IDENTITY/USER/AGENTS. Character-card-v2 has been frozen
 since 2023 and has no schema.
 
 **Conclusion: "a soul in a file" is commodity. Foundry must never compete on having the richest
