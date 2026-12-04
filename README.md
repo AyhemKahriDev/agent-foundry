@@ -100,7 +100,7 @@ agents/scout/
 
 | Target | Output | Consumer |
 |---|---|---|
-| `dsh-preset` | Cordis YAML patch | DSH agent preset |
+| `dsh-preset` | Cordis YAML patch | DSH agent preset (legacy format; DSH retired 2026-12-04) |
 | `letta-af` | `.af` JSON | Letta / MemGPT stateful agents |
 | `character-card-v2` | card JSON | SillyTavern and compatible frontends |
 | `system-prompt` | text + JSON sidecar | anything that takes a system message |
