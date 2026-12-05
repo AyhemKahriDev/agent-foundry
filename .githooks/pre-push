@@ -5,7 +5,7 @@
 set -uo pipefail
 
 GITLEAKS_BIN="${GITLEAKS_BIN:-$HOME/.local/bin/gitleaks}"
-GITLEAKS_CONFIG_FILE="${GITLEAKS_CONFIG:-$HOME/.config/gitleaks/harness.toml}"
+GITLEAKS_CONFIG_FILE="${GITLEAKS_CONFIG:-$HOME/.config/gitleaks/opencode.toml}"
 
 if [[ ! -x "$GITLEAKS_BIN" ]]; then
   echo "pre-push: gitleaks not found at $GITLEAKS_BIN - refusing to push." >&2
